@@ -1,11 +1,11 @@
 (function(root){
   'use strict';
   const cards=[
-    {id:'lotte',name:'롯데',purpose:'내 사업비',day:1,color:'#d55c6d'},
-    {id:'woori',name:'우리',purpose:'비상 지출',day:3,color:'#4c8cdb'},
-    {id:'kb',name:'국민',purpose:'생활비',day:12,color:'#bf8a24'},
-    {id:'samsung',name:'삼성',purpose:'여자친구 사업비',day:13,color:'#7372d4'},
-    {id:'hyundai',name:'현대',purpose:'생활비',day:15,color:'#159484'}
+    {id:'lotte',name:'롯데',purpose:'내 사업비',day:1,color:'#333333'},
+    {id:'woori',name:'우리',purpose:'비상 지출',day:3,color:'#666666'},
+    {id:'kb',name:'국민',purpose:'생활비',day:12,color:'#888888'},
+    {id:'samsung',name:'삼성',purpose:'여자친구 사업비',day:13,color:'#555555'},
+    {id:'hyundai',name:'현대',purpose:'생활비',day:15,color:'#222222'}
   ];
   function seed(){return {version:1,month:'2026-12',budget:2000000,
     transactions:[

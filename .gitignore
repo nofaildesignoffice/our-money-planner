@@ -6,3 +6,5 @@ tests/*.png
 Thumbs.db
 .env*
 node_modules/
+tests/*.log
+tests/bundle-check.js
