@@ -1,0 +1,8 @@
+tests/*.png
+화면_미리보기.png
+*.json
+*.txt
+.DS_Store
+Thumbs.db
+.env*
+node_modules/
