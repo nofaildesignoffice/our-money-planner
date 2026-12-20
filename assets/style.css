@@ -27,3 +27,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 #businessKpis{grid-template-columns:repeat(3,minmax(0,1fr))}#businessKpis>.card{border-bottom:0}#businessKpis>.card:nth-child(2){border-right:1px solid var(--line)}@media(max-width:760px){.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}#businessKpis{grid-template-columns:1fr}#businessKpis>.card{border-right:0!important;border-bottom:1px solid var(--line)}#businessKpis>.card:last-child{border-bottom:0}}
 
 .works-chart{margin-bottom:28px}.works-bar{grid-template-columns:minmax(120px,200px) minmax(0,1fr) auto}.works-bar>span{overflow-wrap:anywhere}.works-bar strong{min-width:110px}@media(max-width:760px){.works-bar{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.works-bar>span{grid-column:1/-1}.works-bar strong{min-width:100px}}
+
+#incomeHistory{scroll-margin-top:24px}#incomeHistory [role="tabpanel"]{margin:0;padding:0;border:0}#comel>.card{margin-bottom:28px}

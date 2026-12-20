@@ -17,7 +17,7 @@ const invalid=seed();invalid.bills.kb.amount=-1;assert.throws(()=>validate(inval
 const invalidPg=seed();invalidPg.pg[0].paid=1e12;assert.throws(()=>validate(invalidPg));
 assert.deepEqual(cards.map(c=>c.day),[1,3,12,13,15]);
 const v1=seed();v1.version=1;delete v1.worksSales;delete v1.cashTransfers;
-const migrated=validate(v1);assert.equal(migrated.version,2);assert.deepEqual(migrated.transactions,v1.transactions);assert.deepEqual(migrated.worksSales,[]);
+const migrated=validate(v1);assert.equal(migrated.version,3);assert.deepEqual(migrated.transactions,v1.transactions);assert.deepEqual(migrated.worksSales,[]);
 const flow=seed();
 const sale={id:'sale1',company:'테스트 회사',businessNumber:'123-45-67890',email:'qa@example.com',phone:'010-0000-0000',contractType:'직접입력',contractName:'테스트 계약',date:'2026-12-20',amount:1000000};
 flow.worksSales.push(sale);validate(flow);assert.equal(metrics(flow).net,m.net+1000000);
@@ -44,3 +44,14 @@ grouped.worksSales=[];
 assert.ok(metrics(grouped).worksByContract.every(t=>t.amount===0));
 assert.ok(!metrics(grouped).worksByContract.some(t=>t.name==='맞춤 계약'));
 console.log('PASS: 계약명별 합산, 직접 입력 이름, 정렬, 변경 및 삭제 반영');
+const oldPg=seed();oldPg.version=2;delete oldPg.pgDeposits;oldPg.pg[0].paid=123456;
+const newPg=validate(oldPg);assert.equal(newPg.version,3);assert.equal(metrics(newPg).paid,5923456);assert.ok(newPg.pgDeposits.every(t=>t.date===null&&t.source==='이전 합계'));
+const depositState=seed(),beforeDeposit=metrics(depositState).net;
+depositState.pgDeposits.push({id:'pg-test',pg:'토스페이먼츠',date:'2026-12-20',amount:100000,source:'수동'});validate(depositState);
+assert.equal(metrics(depositState).net,beforeDeposit+100000);assert.equal(metrics(depositState).pgTotals[0].amount,5900000);
+depositState.pgDeposits.at(-1).amount=200000;assert.equal(metrics(depositState).net,beforeDeposit+200000);
+assert.deepEqual(validate(JSON.parse(JSON.stringify(depositState))),depositState);
+for(const change of [x=>x.pgDeposits.at(-1).date='2026-02-30',x=>x.pgDeposits.at(-1).pg='unknown',x=>x.pgDeposits.at(-1).amount=-1,x=>x.pgDeposits.push({...x.pgDeposits[0]})]){const bad=structuredClone(depositState);change(bad);assert.throws(()=>validate(bad));}
+depositState.pgDeposits.pop();assert.equal(metrics(depositState).net,beforeDeposit);
+depositState.pgDeposits=[];assert.equal(metrics(depositState).paid,0,'기존 PG 합계를 중복 사용하지 않음');
+console.log('PASS: PG 이전 합계 보존, 입금 CRUD 및 자산 반영, 단일 합산, 검증, 백업');
