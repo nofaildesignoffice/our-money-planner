@@ -5,7 +5,7 @@ await openTab('http://127.0.0.1:8767/',{waitUntil:'domcontentloaded'});
 await page.setViewportSize({width:1440,height:1000});
 display(await page.screenshot());
 await page.setViewportSize({width:390,height:844});
-await page.locator('[data-tab=bills]').click();
+await page.locator('[data-tab=cards]').click();
 await page.locator('[data-tab=overview]').click();
 console.log(await page.evaluate(()=>({scroll:scrollY,title:document.querySelector('#pageTitle').textContent})));
 display(await page.screenshot());
