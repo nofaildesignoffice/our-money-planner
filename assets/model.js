@@ -7,7 +7,10 @@
     {id:'samsung',name:'삼성',purpose:'여자친구 사업비',day:13,color:'#555555'},
     {id:'hyundai',name:'현대',purpose:'생활비',day:15,color:'#222222'}
   ];
-  function seed(){return {version:1,month:'2026-12',budget:2000000,
+  const contractTypes=['1:1 컨설팅','브랜드 전략 컨설팅','브랜드 진단 리포트','메타교육','업무자동화','직접입력'];
+  const cashCategories=['생활비','코멜 사업비','코멜웍스 사업비','비상 지출','기타','카드대금 납부','내부 이체'];
+  const excludedCash=t=>['카드대금 납부','내부 이체'].includes(t.category);
+  function seed(){return {version:2,month:'2026-12',budget:2000000,worksSales:[],cashTransfers:[],
     transactions:[
       ['01','hyundai','장보기',184000],['02','kb','쿠팡 생활용품',126000],
       ['03','samsung','사업 재료 구입',480000],['04','lotte','광고비',360000],
@@ -26,16 +29,21 @@
   const sum=a=>a.reduce((n,x)=>n+x,0);
   function metrics(s){
     const tx=s.transactions.filter(t=>t.date.startsWith(s.month));
-    const life=sum(tx.filter(t=>['kb','hyundai'].includes(t.card)).map(t=>t.amount));
+    const life=sum(tx.filter(t=>['kb','hyundai'].includes(t.card)).map(t=>t.amount))+sum(s.cashTransfers.filter(t=>t.date.startsWith(s.month)&&t.category==='생활비').map(t=>t.amount));
     const due=sum(cards.map(c=>s.bills[c.id].amount));
-    const net=s.assets.cash+s.assets.savings+s.assets.investments-s.assets.cardDebt-s.assets.loan;
     const pgNet=sum(s.pg.map(p=>p.gross-p.refund-p.fee));
     const paid=sum(s.pg.map(p=>p.paid));
-    return {life,remaining:s.budget-life,due,net,pgNet,paid,pending:pgNet-paid,cashAfter:s.assets.cash-due,tx};
+    const works=sum(s.worksSales.map(t=>t.amount));
+    const cardSpend=sum(s.transactions.map(t=>t.amount));
+    const cashSpend=sum(s.cashTransfers.filter(t=>!excludedCash(t)).map(t=>t.amount));
+    const excludedTransfers=sum(s.cashTransfers.filter(excludedCash).map(t=>t.amount));
+    const revenue=paid+works,consumption=cardSpend+cashSpend,net=revenue-consumption;
+    return {life,remaining:s.budget-life,due,net,pgNet,paid,pending:pgNet-paid,cashAfter:s.assets.cash-due,tx,works,cardSpend,cashSpend,excludedTransfers,revenue,consumption};
   }
   function validate(s){
     const money=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;
-    if(!s||s.version!==1||s.month!=='2026-12'||s.budget!==2000000)throw Error('이 시안의 2026년 12월 · 생활비 200만 원 형식이 아닙니다.');
+    if(!s||![1,2].includes(s.version)||s.month!=='2026-12'||s.budget!==2000000)throw Error('이 시안의 2026년 12월 · 생활비 200만 원 형식이 아닙니다.');
+    if(s.version===1)s={...s,version:2,worksSales:[],cashTransfers:[]};
     if(!Array.isArray(s.transactions)||s.transactions.length>10000)throw Error('거래 형식을 확인해주세요.');
     const seen=new Set();
     for(const t of s.transactions){
@@ -46,8 +54,21 @@
     for(const k of ['cash','savings','investments','cardDebt','loan'])if(!s.assets||!money(s.assets[k]))throw Error('자산 형식을 확인해주세요.');
     if(!Array.isArray(s.pg)||s.pg.length!==3)throw Error('PG 데이터 형식을 확인해주세요.');
     for(const p of s.pg)if(typeof p.name!=='string'||p.name.length>40||!['gross','refund','fee','paid'].every(k=>money(p[k]))||p.gross-p.refund-p.fee<p.paid)throw Error('PG 금액을 확인해주세요.');
+    const text=(v,n)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
+    const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+    for(const name of ['worksSales','cashTransfers']){
+      if(!Array.isArray(s[name])||s[name].length>10000)throw Error('직접 입력 내역 형식을 확인해주세요.');
+      const ids=new Set();
+      for(const t of s[name]){
+        if(!t||!text(t.id,120)||ids.has(t.id)||!date(t.date)||!money(t.amount)||t.amount===0)throw Error('날짜·금액·내역 ID를 확인해주세요.');
+        ids.add(t.id);
+        if(name==='worksSales'){
+          if(!text(t.company,120)||typeof t.businessNumber!=='string'||(t.businessNumber&&!/^\d{3}-?\d{2}-?\d{5}$/.test(t.businessNumber))||typeof t.email!=='string'||t.email.length>254||(t.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.email))||typeof t.phone!=='string'||t.phone.length>40||!contractTypes.includes(t.contractType)||!text(t.contractName,120)||(t.contractType!=='직접입력'&&t.contractName!==t.contractType))throw Error('코멜웍스 고객사·계약 정보를 확인해주세요.');
+        }else if(!text(t.merchant,120)||!text(t.payer,120)||!cashCategories.includes(t.category))throw Error('현금 이체 사용처·입금 주체·분류를 확인해주세요.');
+      }
+    }
     return s;
   }
-  const api={cards,seed,metrics,validate};root.MoneyModel=api;
+  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash};root.MoneyModel=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
