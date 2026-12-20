@@ -33,7 +33,7 @@ function summaryCards(values){return values.map(([l,v])=>`<article class="card k
 function renderAssets(m){$('#assetSummary').innerHTML=summaryCards([['누적 매출',m.revenue],['누적 소비',m.consumption],['자산 · 매출 − 소비',m.net]]);$('#assetList').innerHTML=[['코멜 PG 입금 완료',m.paid],['코멜웍스 계약 입금',m.works],['카드 소비 (취소 반영)',-m.cardSpend],['현금 이체 소비',-m.cashSpend]].map(([l,n])=>`<div><span>${l}</span><strong>${won(n)}</strong></div>`).join('')+`<div class="total"><span>자산</span><span>${won(m.net)}</span></div>`;}
 function actions(kind,id){return `<div class="row-actions"><button class="small" data-edit-${kind}="${esc(id)}">수정</button><button class="quiet small" data-delete-${kind}="${esc(id)}">삭제</button></div>`;}
 function renderWorks(m){setText('#worksTotal',won(m.works));$('#worksRows').innerHTML=state.worksSales.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.company)}</td><td>${esc(t.businessNumber||'—')}</td><td>${esc(t.email||'—')}</td><td>${esc(t.phone||'—')}</td><td>${esc(t.contractName)}</td><td class="amount-cell">${won(t.amount)}</td><td>${actions('works',t.id)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">코멜웍스 입금 내역이 없습니다. 계약 매출을 입력해주세요.</td></tr>';}
-function renderCash(m){$('#consumptionSummary').innerHTML=summaryCards([['누적 소비',m.consumption],['카드 소비',m.cardSpend],['현금 소비',m.cashSpend],['소비 제외 이체',m.excludedTransfers]]);$('#cashRows').innerHTML=state.cashTransfers.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.merchant)}</td><td>${esc(t.payer)}</td><td>${esc(t.category)}</td><td class="amount-cell">${won(t.amount)}</td><td><span class="pill gray">${excludedCash(t)?'제외':'반영'}</span></td><td>${actions('cash',t.id)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">현금 이체 내역이 없습니다. 사용한 금액을 입력해주세요.</td></tr>';}
+function renderCash(m){$('#consumptionSummary').innerHTML=summaryCards([['누적 소비',m.consumption],['카드 소비',m.cardSpend],['현금 소비',m.cashSpend]]);$('#cashRows').innerHTML=state.cashTransfers.filter(t=>!excludedCash(t)).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.merchant)}</td><td>${esc(t.payer)}</td><td>${esc(t.category)}</td><td class="amount-cell">${won(t.amount)}</td><td>${actions('cash',t.id)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">현금 사용 내역이 없습니다. 사용한 금액을 입력해주세요.</td></tr>';}
 function render(){cachedMetrics=metrics(state);const m=cachedMetrics;if(activeTab==='overview')renderOverview(m);else if(activeTab==='consumption'){renderBills(m);renderExpenses();renderCash(m);}else if(activeTab==='revenue'){renderBusiness(m);renderWorks(m);}else if(activeTab==='assets')renderAssets(m);setText('#saveState',storageAvailable?'이 브라우저에 저장 · 기기 간 미동기화':'저장 불가 · 내보내기로 보관해주세요');}
 cards.forEach(c=>{for(const target of ['#cardFilter','#expenseCard']){const o=document.createElement('option');o.value=c.id;o.textContent=c.name+' · '+c.purpose;$(target).append(o);}});
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));$$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));$('#search').addEventListener('input',renderExpenses);$('#cardFilter').addEventListener('change',renderExpenses);
@@ -47,7 +47,7 @@ $('#resetDemo').addEventListener('click',()=>{if(confirm('이 브라우저에 �
 
 const uid=()=>globalThis.crypto?.randomUUID?.()||'manual-'+Date.now()+'-'+Math.random();
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
-for(const [selector,values] of [['#contractType',contractTypes],['#cashCategory',cashCategories]])for(const value of values){const option=document.createElement('option');option.value=option.textContent=value;$(selector).append(option);}
+for(const [selector,values] of [['#contractType',contractTypes],['#cashCategory',cashCategories.filter(category=>!excludedCash({category}))]])for(const value of values){const option=document.createElement('option');option.value=option.textContent=value;$(selector).append(option);}
 function customContract(){const custom=$('#contractType').value==='직접입력',field=$('#worksForm').elements.customContract;$('#customContractLabel').hidden=!custom;field.disabled=!custom;field.required=custom;}
 $('#contractType').addEventListener('change',customContract);
 function openWorks(id){const f=$('#worksForm');f.reset();f.elements.id.value='';f.elements.date.value=today();if(id){const t=state.worksSales.find(t=>t.id===id);for(const key of ['id','company','businessNumber','email','phone','contractType','date','amount'])f.elements[key].value=t[key];f.elements.customContract.value=t.contractType==='직접입력'?t.contractName:'';}customContract();setText('#worksTitle',id?'코멜웍스 계약 매출 수정':'코멜웍스 계약 매출 입력');$('#worksDialog').showModal();}
@@ -57,4 +57,37 @@ function upsert(key,record){const items=state[key].slice(),i=items.findIndex(t=>
 $('#worksForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements;try{upsert('worksSales',{id:f.id.value||uid(),company:f.company.value.trim(),businessNumber:f.businessNumber.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),contractType:f.contractType.value,contractName:f.contractType.value==='직접입력'?f.customContract.value.trim():f.contractType.value,date:f.date.value,amount:Number(f.amount.value)});$('#worksDialog').close();toast('계약 매출을 저장했습니다. 매출·자산에 반영했습니다.');}catch(err){toast(err.message);}});
 $('#cashForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements;try{upsert('cashTransfers',{id:f.id.value||uid(),merchant:f.merchant.value.trim(),payer:f.payer.value.trim(),category:f.category.value,date:f.date.value,amount:Number(f.amount.value)});$('#cashDialog').close();toast('현금 이체를 저장했습니다. 분류에 따라 소비·자산에 반영했습니다.');}catch(err){toast(err.message);}});
 for(const [kind,key,open] of [['works','worksSales',openWorks],['cash','cashTransfers',openCash]])$('#'+kind+'Rows').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-'+kind+']'),del=e.target.closest('[data-delete-'+kind+']');if(edit)open(edit.getAttribute('data-edit-'+kind));if(del&&confirm('이 내역을 삭제할까요? 합계에서도 제외됩니다.')){state[key]=state[key].filter(t=>t.id!==del.getAttribute('data-delete-'+kind));save();toast('내역을 삭제했습니다.');}});
+// Styled, keyboard-accessible choices; the original select remains the form value.
+$$('dialog select').forEach((select,index)=>{
+  const label=select.closest('label'),name=label.firstChild.textContent.trim(),dialog=select.closest('dialog');
+  const trigger=document.createElement('button'),list=document.createElement('div');
+  trigger.type='button';trigger.id='choice-'+index;trigger.className='choice-trigger';trigger.setAttribute('role','combobox');trigger.setAttribute('aria-label',name);trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  list.id='choice-list-'+index;list.className='choice-list';list.setAttribute('role','listbox');list.setAttribute('aria-label',name);list.setAttribute('popover','manual');list.hidden=true;
+  trigger.setAttribute('aria-controls',list.id);label.htmlFor=trigger.id;select.hidden=true;select.after(trigger);dialog.append(list);
+  let active=0,opened=false;
+  const sync=()=>{trigger.textContent=select.selectedOptions[0]?.textContent||'선택해주세요';};
+  const close=()=>{if(!opened)return;opened=false;if(list.matches(':popover-open'))list.hidePopover();list.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.removeAttribute('aria-activedescendant');};
+  const highlight=()=>{Array.from(list.children).forEach((o,i)=>o.classList.toggle('focused',i===active));trigger.setAttribute('aria-activedescendant',list.children[active].id);list.children[active].scrollIntoView({block:'nearest'});};
+  const open=()=>{
+    document.dispatchEvent(new Event('close-choices'));sync();list.replaceChildren();
+    Array.from(select.options).forEach((option,i)=>{const item=document.createElement('div');item.id=list.id+'-'+i;item.className='choice-option';item.setAttribute('role','option');item.setAttribute('aria-selected',String(option.selected));item.textContent=option.textContent;item.addEventListener('pointerdown',e=>e.preventDefault());item.addEventListener('click',()=>choose(i));list.append(item);});
+    active=Math.max(0,select.selectedIndex);opened=true;list.hidden=false;if(list.showPopover)list.showPopover();
+    const rect=trigger.getBoundingClientRect(),below=innerHeight-rect.bottom-12,above=rect.top-12,height=Math.min(240,Math.max(below,above));
+    Object.assign(list.style,{left:rect.left+'px',width:rect.width+'px',maxHeight:height+'px',top:'auto',bottom:'auto'});
+    if(below>=Math.min(240,list.scrollHeight)||below>=above)list.style.top=(rect.bottom+6)+'px';else list.style.bottom=(innerHeight-rect.top+6)+'px';
+    trigger.setAttribute('aria-expanded','true');highlight();
+  };
+  const choose=i=>{select.selectedIndex=i;select.dispatchEvent(new Event('change',{bubbles:true}));sync();close();trigger.focus();};
+  trigger.addEventListener('click',()=>opened?close():open());
+  trigger.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();close();return;}
+    if(e.key==='Tab'){close();return;}
+    if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();if(!opened){open();return;}active=e.key==='Home'?0:e.key==='End'?select.options.length-1:Math.max(0,Math.min(select.options.length-1,active+(e.key==='ArrowDown'?1:-1)));highlight();}
+    else if((e.key==='Enter'||e.key===' ')&&opened){e.preventDefault();choose(active);}
+    else if(e.key.length===1&&e.key!==' '){const i=Array.from(select.options).findIndex(o=>o.textContent.toLowerCase().startsWith(e.key.toLowerCase()));if(i>=0){if(!opened)open();active=i;highlight();}}
+  });
+  document.addEventListener('pointerdown',e=>{if(!trigger.contains(e.target)&&!list.contains(e.target))close();});
+  document.addEventListener('close-choices',close);window.addEventListener('resize',close);dialog.addEventListener('scroll',close);dialog.addEventListener('close',close);
+  select.addEventListener('change',sync);select.form.addEventListener('reset',()=>setTimeout(sync,0));new MutationObserver(()=>{sync();if(!dialog.open)close();}).observe(dialog,{attributes:true,attributeFilter:['open']});sync();
+});
 window.addEventListener('popstate',()=>showTab(location.hash.slice(1),false));window.addEventListener('hashchange',()=>showTab(location.hash.slice(1),false));showTab(location.hash.slice(1)||'overview',false);performance.mark('money-ready');
