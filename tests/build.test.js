@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const html=read('index.html');
 assert.equal(html,read('03_대시보드.html'),'dashboard entry points must match');
-assert(!/<script[^>]+src=|<link[^>]+rel="stylesheet"/.test(html),'dashboard must be standalone');
+assert(!/<script[^>]+src=|<link[^>]+rel="stylesheet"/.test(html.replace(/<link data-font[^>]*>/g,'')),'dashboard app must be standalone except optional font stylesheet');
 const bundle=html.match(/<script>([\s\S]*)<\/script>/)[1];
 new vm.Script(bundle); // Catch template substitution damage, not just source syntax.
 assert(bundle.includes("history.pushState(null,'','#'+id)"));

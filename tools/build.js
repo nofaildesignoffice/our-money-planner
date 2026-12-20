@@ -11,4 +11,4 @@ html = html.replace(/<script defer src="assets\/(model|app)\.js"><\/script>/g, '
 html = html.replace('</body>', () => '<script>'+read('assets/model.js')+'\n'+read('assets/app.js')+'</script></body>');
 html = html.replace('</head>', '<meta name="description" content="생활비, 카드대금, 사업 매출과 자산을 함께 확인하는 예시 장부."><link rel="icon" href="data:,"></head>');
 for (const name of ['index.html','03_대시보드.html']) fs.writeFileSync(path.join(root,name),html);
-console.log('Built index.html and 03_대시보드.html: '+Buffer.byteLength(html)+' bytes each; no external page resources.');
+console.log('Built index.html and 03_대시보드.html: '+Buffer.byteLength(html)+' bytes each; inline app with nonblocking Pretendard font loading.');
