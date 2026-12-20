@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const fmt=n=>(n===0?0:n).toLocaleString('ko-KR'), won=n=>fmt(n)+'원';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='our-money-prototype-v1';let state=seed(),storageAvailable=true,toastTimer,activeTab='overview',cachedMetrics;
-const tabInfo={overview:['한눈에 보기','생활비 잔액과 다음 결제일을 먼저 확인하세요.'],expenses:['카드 사용내역','사용처를 검색하고 카드별 지출을 확인하세요.'],bills:['다음 카드대금','다음 달 출금액을 확인하고 결제금을 준비하세요.'],business:['사업 매출·정산','매출, 수수료, 실제 입금을 구분해 확인하세요.'],assets:['우리의 자산','보유 자산에서 전체 부채를 뺀 금액입니다.'],connection:['연동·데이터','연결 상태를 확인하고 기록을 보관하세요.']};
+const tabInfo={overview:['홈','생활비 잔액과 다음 결제일을 먼저 확인하세요.'],expenses:['카드 사용내역','사용처를 검색하고 카드별 지출을 확인하세요.'],bills:['다음 카드대금','다음 달 출금액을 확인하고 결제금을 준비하세요.'],business:['사업 매출·정산','매출, 수수료, 실제 입금을 구분해 확인하세요.'],assets:['우리의 자산','보유 자산에서 전체 부채를 뺀 금액입니다.'],connection:['연동·데이터','연결 상태를 확인하고 기록을 보관하세요.']};
 try{const raw=localStorage.getItem(KEY);if(raw)state=validate(JSON.parse(raw));}catch(e){storageAvailable=false;}
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,4200);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageAvailable=true;}catch(e){storageAvailable=false;}render();}
