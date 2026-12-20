@@ -33,3 +33,14 @@ assert.deepEqual(validate(JSON.parse(JSON.stringify(flow))),flow,'신규 필드 
 for(const change of [x=>x.worksSales[0].date='2026-02-30',x=>x.worksSales[0].amount=-1,x=>x.worksSales[0].businessNumber='123',x=>x.worksSales[0].email='invalid',x=>x.cashTransfers[0].category='알수없음',x=>x.worksSales.push({...x.worksSales[0]})]){const bad=JSON.parse(JSON.stringify(flow));change(bad);assert.throws(()=>validate(bad));}
 flow.worksSales=[];flow.cashTransfers=[];assert.equal(metrics(flow).net,m.net,'삭제 후 합계 복구');
 console.log('PASS: 기존 데이터 이전, 매출·소비·자산 합계, 중복 차감 방지, 생활비, 신규 입력 검증, JSON 왕복');
+const grouped=seed();
+grouped.worksSales=[{contractName:'1:1 컨설팅',amount:300000},{contractName:'1:1 컨설팅',amount:200000},{contractName:'맞춤 계약',amount:700000}];
+assert.equal(metrics(grouped).worksByContract.find(t=>t.name==='1:1 컨설팅').amount,500000);
+assert.deepEqual(metrics(grouped).worksByContract[0],{name:'맞춤 계약',amount:700000});
+assert.equal(metrics(grouped).worksByContract.reduce((n,t)=>n+t.amount,0),metrics(grouped).works);
+grouped.worksSales[0].contractName='맞춤 계약';
+assert.equal(metrics(grouped).worksByContract[0].amount,1000000);
+grouped.worksSales=[];
+assert.ok(metrics(grouped).worksByContract.every(t=>t.amount===0));
+assert.ok(!metrics(grouped).worksByContract.some(t=>t.name==='맞춤 계약'));
+console.log('PASS: 계약명별 합산, 직접 입력 이름, 정렬, 변경 및 삭제 반영');

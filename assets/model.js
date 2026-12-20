@@ -34,11 +34,14 @@
     const pgNet=sum(s.pg.map(p=>p.gross-p.refund-p.fee));
     const paid=sum(s.pg.map(p=>p.paid));
     const works=sum(s.worksSales.map(t=>t.amount));
+    const contractTotals=new Map(contractTypes.filter(name=>name!=='직접입력').map(name=>[name,0]));
+    for(const t of s.worksSales)contractTotals.set(t.contractName,(contractTotals.get(t.contractName)||0)+t.amount);
+    const worksByContract=Array.from(contractTotals,([name,amount])=>({name,amount})).sort((a,b)=>b.amount-a.amount);
     const cardSpend=sum(s.transactions.map(t=>t.amount));
     const cashSpend=sum(s.cashTransfers.filter(t=>!excludedCash(t)).map(t=>t.amount));
     const excludedTransfers=sum(s.cashTransfers.filter(excludedCash).map(t=>t.amount));
     const revenue=paid+works,consumption=cardSpend+cashSpend,net=revenue-consumption;
-    return {life,remaining:s.budget-life,due,net,pgNet,paid,pending:pgNet-paid,cashAfter:s.assets.cash-due,tx,works,cardSpend,cashSpend,excludedTransfers,revenue,consumption};
+    return {life,remaining:s.budget-life,due,net,pgNet,paid,pending:pgNet-paid,cashAfter:s.assets.cash-due,tx,works,worksByContract,cardSpend,cashSpend,excludedTransfers,revenue,consumption};
   }
   function validate(s){
     const money=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;
