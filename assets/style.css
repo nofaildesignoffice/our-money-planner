@@ -70,3 +70,8 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 .card-filter-label{display:flex;align-items:center;gap:10px;flex-shrink:0}.card-filter-label>span{font-size:13px;color:var(--muted)}.card-filter-label .choice-trigger{min-width:150px}#expenseCount{white-space:nowrap}@media(max-width:600px){#expenses .toolbar>input{flex-basis:100%}.card-filter-label{flex:1}.card-filter-label .choice-trigger{flex:1;min-width:0}}
 
 #cashCount{white-space:nowrap}.cash-toolbar>input{min-width:160px}@media(max-width:600px){.cash-toolbar>input{flex-basis:100%}.cash-toolbar .card-filter-label{flex-basis:100%}.cash-toolbar .card-filter-label>span{min-width:55px}}
+
+/* Shared rounded summary cards; retain each page's grid placement. */
+.workspace .kpis{gap:16px;border:0;background:transparent}
+:is(#overview,#revenue,#consumption,#assets) .kpis>.card.kpi{border:1px solid var(--line)!important;border-radius:12px;background:#fff;padding:24px!important;min-width:0;box-shadow:none}
+@media(max-width:760px){.workspace .kpis{gap:12px}:is(#overview,#revenue,#consumption,#assets) .kpis>.card.kpi{padding:18px 14px!important}}
