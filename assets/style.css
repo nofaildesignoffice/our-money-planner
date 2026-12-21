@@ -77,3 +77,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 @media(max-width:760px){.workspace .kpis{gap:12px}:is(#overview,#revenue,#consumption,#assets) .kpis>.card.kpi{padding:18px 14px!important}}
 
 .period-fields>.period-date-label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}.period-date-label>span{white-space:nowrap}.period-date-label>input{width:100%;min-width:0}
+
+#bills>.section-head{flex-direction:column;align-items:flex-start;gap:8px}#bills .bill-total{width:auto;justify-content:flex-start;text-align:left}
