@@ -79,3 +79,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 .period-fields>.period-date-label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}.period-date-label>span{white-space:nowrap}.period-date-label>input{width:100%;min-width:0}
 
 #bills>.section-head{flex-direction:column;align-items:flex-start;gap:8px}#bills .bill-total{width:auto;justify-content:flex-start;text-align:left}
+
+#bills .bill-card>button{background:#222;color:#fff;border:1px solid #222;border-radius:8px;min-height:46px;font-size:14px;font-weight:750;text-decoration:none}#bills .bill-card>button:hover{background:#222;color:#fff;border-color:#222}
