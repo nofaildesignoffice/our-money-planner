@@ -87,3 +87,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 #assets>.asset-detail+.table-ledger{margin-top:32px}
 
 #consumptionSummary{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto)}@media(max-width:760px){#consumptionSummary{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}}
+
+#expenses>#bills{margin-bottom:32px}
