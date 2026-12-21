@@ -56,7 +56,7 @@ $('#ruleForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target
 $('#ruleList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-rule]');if(!b)return;ops.rules=ops.rules.filter(r=>r.id!==b.dataset.deleteRule);audit('분류 규칙 삭제','기존 장부의 분류는 변경하지 않음');opsSave();});
 function openFileDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open('our-money-upload-preview',1);request.onupgradeneeded=()=>request.result.createObjectStore('files');request.onerror=()=>reject(request.error);request.onsuccess=()=>resolve(request.result);});}
 async function fileAction(mode,id,value){const db=await openFileDB();return new Promise((resolve,reject)=>{const tx=db.transaction('files',mode==='get'?'readonly':'readwrite'),store=tx.objectStore('files');const request=mode==='put'?store.put(value,id):mode==='get'?store.get(id):store.delete(id);let result;request.onsuccess=()=>result=request.result;tx.oncomplete=()=>{db.close();resolve(result);};tx.onerror=()=>{db.close();reject(tx.error);};});}
-$('#uploadForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.elements,file=f.file.files[0],button=e.target.querySelector('button');if(!file)return;
+$('#uploadForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.elements,file=f.file.files[0],button=e.target.querySelector('button.primary');if(!file)return;
   if(!/\.(pdf|xlsx|xls)$/i.test(file.name)||file.size>20*1024*1024||file.size===0){toast('PDF·XLSX·XLS 파일을 선택해주세요. 최대 20MB입니다.');return;}
   if(ops.jobs.reduce((n,j)=>n+j.size,0)+file.size>100*1024*1024){toast('시안의 총 파일 보관 한도는 100MB입니다. 기존 파일을 정리해주세요.');return;}
   button.disabled=true;let id;

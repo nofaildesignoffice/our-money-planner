@@ -87,37 +87,49 @@ function upsert(key,record){const items=state[key].slice(),i=items.findIndex(t=>
 $('#worksForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements;try{upsert('worksSales',{id:f.id.value||uid(),company:f.company.value.trim(),businessNumber:f.businessNumber.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),contractType:f.contractType.value,contractName:f.contractType.value==='직접입력'?f.customContract.value.trim():f.contractType.value,date:f.date.value,amount:Number(f.amount.value)});$('#worksDialog').close();toast('계약 소득을 저장했습니다. 소득·자산에 반영했습니다.');}catch(err){toast(err.message);}});
 $('#cashForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements;try{upsert('cashTransfers',{id:f.id.value||uid(),merchant:f.merchant.value.trim(),payer:f.payer.value.trim(),category:f.category.value,date:f.date.value,amount:Number(f.amount.value)});$('#cashDialog').close();toast('현금 이체를 저장했습니다. 분류에 따라 지출·자산에 반영했습니다.');}catch(err){toast(err.message);}});
 for(const [kind,key,open] of [['soli','soliSales',id=>openPerson('soli',id)],['rigeon','rigeonSales',id=>openPerson('rigeon',id)],['pg','pgDeposits',openPg],['works','worksSales',openWorks],['cash','cashTransfers',openCash]])$('#'+kind+'Rows').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-'+kind+']'),del=e.target.closest('[data-delete-'+kind+']');if(edit)open(edit.getAttribute('data-edit-'+kind));if(del&&confirm('이 내역을 삭제할까요? 합계에서도 제외됩니다.')){state[key]=state[key].filter(t=>t.id!==del.getAttribute('data-delete-'+kind));save();toast('내역을 삭제했습니다.');}});
-// Styled, keyboard-accessible choices; the original select remains the form value.
-$$('dialog select').forEach((select,index)=>{
-  const label=select.closest('label'),name=label.firstChild.textContent.trim(),dialog=select.closest('dialog');
-  const trigger=document.createElement('button'),list=document.createElement('div');
-  trigger.type='button';trigger.id='choice-'+index;trigger.className='choice-trigger';trigger.setAttribute('role','combobox');trigger.setAttribute('aria-label',name);trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
-  list.id='choice-list-'+index;list.className='choice-list';list.setAttribute('role','listbox');list.setAttribute('aria-label',name);list.setAttribute('popover','manual');list.hidden=true;
-  trigger.setAttribute('aria-controls',list.id);label.htmlFor=trigger.id;select.hidden=true;select.after(trigger);dialog.append(list);
-  let active=0,opened=false;
-  const sync=()=>{trigger.textContent=select.selectedOptions[0]?.textContent||'선택해주세요';};
-  const close=()=>{if(!opened)return;opened=false;if(list.matches(':popover-open'))list.hidePopover();list.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.removeAttribute('aria-activedescendant');};
-  const highlight=()=>{Array.from(list.children).forEach((o,i)=>o.classList.toggle('focused',i===active));trigger.setAttribute('aria-activedescendant',list.children[active].id);list.children[active].scrollIntoView({block:'nearest'});};
-  const open=()=>{
-    document.dispatchEvent(new Event('close-choices'));sync();list.replaceChildren();
-    Array.from(select.options).forEach((option,i)=>{const item=document.createElement('div');item.id=list.id+'-'+i;item.className='choice-option';item.setAttribute('role','option');item.setAttribute('aria-selected',String(option.selected));item.textContent=option.textContent;item.addEventListener('pointerdown',e=>e.preventDefault());item.addEventListener('click',()=>choose(i));list.append(item);});
-    active=Math.max(0,select.selectedIndex);opened=true;list.hidden=false;if(list.showPopover)list.showPopover();
-    const rect=trigger.getBoundingClientRect(),below=innerHeight-rect.bottom-12,above=rect.top-12,height=Math.min(240,Math.max(below,above));
-    Object.assign(list.style,{left:rect.left+'px',width:rect.width+'px',maxHeight:height+'px',top:'auto',bottom:'auto'});
-    if(below>=Math.min(240,list.scrollHeight)||below>=above)list.style.top=(rect.bottom+6)+'px';else list.style.bottom=(innerHeight-rect.top+6)+'px';
-    trigger.setAttribute('aria-expanded','true');highlight();
-  };
-  const choose=i=>{select.selectedIndex=i;select.dispatchEvent(new Event('change',{bubbles:true}));sync();close();trigger.focus();};
-  trigger.addEventListener('click',()=>opened?close():open());
-  trigger.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();close();return;}
-    if(e.key==='Tab'){close();return;}
-    if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();if(!opened){open();return;}active=e.key==='Home'?0:e.key==='End'?select.options.length-1:Math.max(0,Math.min(select.options.length-1,active+(e.key==='ArrowDown'?1:-1)));highlight();}
-    else if((e.key==='Enter'||e.key===' ')&&opened){e.preventDefault();choose(active);}
-    else if(e.key.length===1&&e.key!==' '){const i=Array.from(select.options).findIndex(o=>o.textContent.toLowerCase().startsWith(e.key.toLowerCase()));if(i>=0){if(!opened)open();active=i;highlight();}}
+// One accessible dropdown for static forms and dynamically rendered review rows.
+const choiceControls=new Map();let choiceSequence=0;
+function enhanceChoices(){
+  for(const [select,control] of choiceControls){if(!select.isConnected){control.dispose();choiceControls.delete(select);}else control.sync();}
+  $$('select').forEach(select=>{
+    if(choiceControls.has(select))return;
+    const index=++choiceSequence,label=select.closest('label'),dialog=select.closest('dialog'),name=select.getAttribute('aria-label')||label?.firstChild.textContent.trim()||'선택';
+    const trigger=document.createElement('button'),list=document.createElement('div'),controller=new AbortController();
+    const on=(target,event,fn)=>target.addEventListener(event,fn,{signal:controller.signal});
+    trigger.type='button';trigger.id='choice-'+index;trigger.className='choice-trigger';trigger.setAttribute('role','combobox');trigger.setAttribute('aria-label',name);trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+    list.id='choice-list-'+index;list.className='choice-list';list.setAttribute('role','listbox');list.setAttribute('aria-label',name);list.setAttribute('popover','manual');list.hidden=true;
+    trigger.setAttribute('aria-controls',list.id);if(label)label.htmlFor=trigger.id;select.hidden=true;select.after(trigger);(dialog||document.body).append(list);
+    let active=0,opened=false;
+    const sync=()=>{const text=select.selectedOptions[0]?.textContent||'선택해주세요';if(trigger.textContent!==text)trigger.textContent=text;if(trigger.disabled!==select.disabled)trigger.disabled=select.disabled;trigger.setAttribute('aria-required',String(select.required));if(dialog&&!dialog.open)close();};
+    const close=()=>{if(!opened)return;opened=false;if(list.matches(':popover-open'))list.hidePopover();list.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.removeAttribute('aria-activedescendant');};
+    const highlight=()=>{Array.from(list.children).forEach((o,i)=>o.classList.toggle('focused',i===active));const item=list.children[active];if(item){trigger.setAttribute('aria-activedescendant',item.id);item.scrollIntoView({block:'nearest'});}};
+    const enabled=()=>Array.from(select.options).map((o,i)=>!o.disabled&&!o.hidden?i:-1).filter(i=>i>=0);
+    const choose=i=>{if(select.options[i]?.disabled)return;select.selectedIndex=i;select.dispatchEvent(new Event('change',{bubbles:true}));sync();close();if(trigger.isConnected)trigger.focus();};
+    const open=()=>{
+      if(select.disabled)return;document.dispatchEvent(new Event('close-choices'));sync();list.replaceChildren();
+      Array.from(select.options).forEach((option,i)=>{const item=document.createElement('div');item.id=list.id+'-'+i;item.className='choice-option';item.setAttribute('role','option');item.setAttribute('aria-selected',String(option.selected));item.setAttribute('aria-disabled',String(option.disabled));item.hidden=option.hidden;item.textContent=option.textContent;item.addEventListener('pointerdown',e=>e.preventDefault());item.addEventListener('click',()=>choose(i));list.append(item);});
+      const available=enabled();if(!available.length)return;active=available.includes(select.selectedIndex)?select.selectedIndex:available[0];opened=true;list.hidden=false;if(list.showPopover)list.showPopover();
+      const rect=trigger.getBoundingClientRect(),below=innerHeight-rect.bottom-12,above=rect.top-12,height=Math.min(280,Math.max(below,above)),font=getComputedStyle(trigger);
+      Object.assign(list.style,{left:rect.left+'px',width:rect.width+'px',maxHeight:Math.max(44,height)+'px',top:'auto',bottom:'auto',font:font.font,letterSpacing:font.letterSpacing});
+      if(below>=Math.min(280,list.scrollHeight)||below>=above)list.style.top=(rect.bottom+6)+'px';else list.style.bottom=(innerHeight-rect.top+6)+'px';
+      trigger.setAttribute('aria-expanded','true');highlight();
+    };
+    on(trigger,'click',()=>opened?close():open());
+    on(trigger,'keydown',e=>{
+      if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();close();return;}
+      if(e.key==='Tab'){close();return;}
+      if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();if(!opened){open();return;}const options=enabled(),pos=options.indexOf(active);active=e.key==='Home'?options[0]:e.key==='End'?options.at(-1):options[Math.max(0,Math.min(options.length-1,pos+(e.key==='ArrowDown'?1:-1)))];highlight();}
+      else if((e.key==='Enter'||e.key===' ')&&opened){e.preventDefault();choose(active);}
+      else if(e.key.length===1&&e.key!==' '){const i=enabled().find(i=>select.options[i].textContent.toLowerCase().startsWith(e.key.toLowerCase()));if(i!==undefined){if(!opened)open();active=i;highlight();}}
+    });
+    on(document,'pointerdown',e=>{if(!trigger.contains(e.target)&&!list.contains(e.target))close();});on(document,'close-choices',close);on(window,'resize',close);
+    // Scrolling an ancestor closes the floating menu; scrolling its own list does not.
+    const scroll=e=>{if(e.target!==list)close();};document.addEventListener('scroll',scroll,{capture:true,signal:controller.signal});
+    if(dialog)on(dialog,'close',close);on(select,'change',sync);on(select,'invalid',e=>{e.preventDefault();trigger.focus();trigger.setAttribute('aria-invalid','true');open();});on(select,'change',()=>trigger.removeAttribute('aria-invalid'));
+    if(select.form)on(select.form,'reset',()=>setTimeout(sync,0));
+    choiceControls.set(select,{sync,dispose:()=>{close();controller.abort();list.remove();}});sync();
   });
-  document.addEventListener('pointerdown',e=>{if(!trigger.contains(e.target)&&!list.contains(e.target))close();});
-  document.addEventListener('close-choices',close);window.addEventListener('resize',close);dialog.addEventListener('scroll',close);dialog.addEventListener('close',close);
-  select.addEventListener('change',sync);select.form.addEventListener('reset',()=>setTimeout(sync,0));new MutationObserver(()=>{sync();if(!dialog.open)close();}).observe(dialog,{attributes:true,attributeFilter:['open']});sync();
-});
+}
+new MutationObserver(enhanceChoices).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','selected','disabled']});
+enhanceChoices();
 window.addEventListener('popstate',()=>showTab(location.hash.slice(1),false));window.addEventListener('hashchange',()=>showTab(location.hash.slice(1),false));
