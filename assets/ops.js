@@ -43,7 +43,7 @@ $('#reviewList').addEventListener('click',e=>{
     if(!excluded){let key,record;const base={id:t.id,date:t.date,amount:t.amount};
       if(isIncome){key={'코멜웍스 입금':'worksSales','솔이 입금':'soliSales','리건이 입금':'rigeonSales'}[category];record={...base,company:t.merchant,businessNumber:'',email:'',phone:'',contractType:'직접입력',contractName:contract};}
       else if(t.card){key='transactions';record={...base,card:t.card,merchant:t.merchant,category,source:'분류 체험'};}
-      else{key='cashTransfers';record={...base,merchant:t.merchant,payer:t.owner,category};}
+      else{key='cashTransfers';record={...base,merchant:t.merchant,payer:t.owner,bank:['신한은행','카카오뱅크'].includes(t.institution)?t.institution:'',category};}
       if(!state[key].some(r=>r.id===t.id))upsert(key,record);
       if(!storageAvailable)throw Error('장부 저장에 실패했습니다. 내보내기로 보관해주세요.');
     }

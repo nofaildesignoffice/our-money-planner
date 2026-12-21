@@ -17,6 +17,7 @@
   function expenseBreakdown(s){const totals={'생활비':0,'솔이 사업비':0,'리건 사업비':0,'기타':0};for(const t of [...s.transactions,...s.cashTransfers.filter(t=>!excludedCash(t))]){const category=expenseCategory(t),group=['가족 행사','지인 경조사','여행','기타'].includes(category)?'기타':category;if(Object.hasOwn(totals,group))totals[group]+=t.amount;}return totals;}
 
   const excludedCash=t=>['카드대금 납부','내부 이체'].includes(t.category);
+  function cashBankTotals(s){const rows=s.cashTransfers.filter(t=>!excludedCash(t));return ['신한은행','카카오뱅크'].map(bank=>({bank,amount:rows.filter(t=>t.bank===bank).reduce((n,t)=>n+t.amount,0),count:rows.filter(t=>t.bank===bank).length}));}
   function seed(){return {version:4,soliSales:[],rigeonSales:[],month:'2026-12',budget:2000000,worksSales:[],cashTransfers:[],pgDeposits:pgNames.map((pg,i)=>({id:'pg-demo-'+i,pg,date:'2026-12-18',amount:[5800000,3500000,2300000][i],source:'예시'})),
     transactions:[
       ['01','hyundai','장보기',184000],['02','kb','쿠팡 생활용품',126000],
@@ -105,11 +106,11 @@
         if(name!=='cashTransfers'){
           if(name!=='worksSales'&&t.contractType!=='직접입력')throw Error('계약명을 직접 입력해주세요.');
           if(!text(t.company,120)||typeof t.businessNumber!=='string'||(t.businessNumber&&!/^\d{3}-?\d{2}-?\d{5}$/.test(t.businessNumber))||typeof t.email!=='string'||t.email.length>254||(t.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.email))||typeof t.phone!=='string'||t.phone.length>40||!contractTypes.includes(t.contractType)||!text(t.contractName,120)||(t.contractType!=='직접입력'&&t.contractName!==t.contractType))throw Error('고객사·계약 정보를 확인해주세요.');
-        }else if(!text(t.merchant,120)||!text(t.payer,120)||!cashCategories.includes(t.category))throw Error('현금 이체 사용처·입금 주체·분류를 확인해주세요.');
+        }else if(!text(t.merchant,120)||!text(t.payer,120)||!cashCategories.includes(t.category)||(t.bank!==undefined&&!['','신한은행','카카오뱅크'].includes(t.bank)))throw Error('현금 이체 사용처·입금 주체·분류를 확인해주세요.');
       }
     }
     return s;
   }
-  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport,expenseCategories,normalizeCategory,expenseCategory,expenseBreakdown};root.MoneyModel=api;
+  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport,expenseCategories,normalizeCategory,expenseCategory,expenseBreakdown,cashBankTotals};root.MoneyModel=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
