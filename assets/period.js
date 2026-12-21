@@ -1,0 +1,31 @@
+'use strict';
+const PeriodModel=(()=>{
+  const keys=['transactions','pgDeposits','worksSales','soliSales','rigeonSales','cashTransfers'];
+  function bounds(mode,month,from,to,now=new Date()){
+    const today=MoneyModel.koreaDate(now);
+    if(mode==='year')return {from:today.slice(0,4)+'-01-01',to:today};
+    if(mode==='month'){
+      if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('조회 월을 선택해주세요.');
+      const [y,m]=month.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate();
+      return {from:month+'-01',to:month+'-'+last};
+    }
+    const valid=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+    if(!valid(from)||!valid(to)||from>to)throw Error('시작일과 종료일을 확인해주세요.');
+    if(Number(to.slice(0,4))-Number(from.slice(0,4))>10)throw Error('한 번에 최대 10년 범위를 조회할 수 있습니다.');
+    return {from,to};
+  }
+  function filter(s,range){const result={...s};for(const key of keys)result[key]=s[key].filter(t=>t.date&&t.date>=range.from&&t.date<=range.to);return result;}
+  function report(s,range){
+    const filtered=filter(s,range),m=MoneyModel.metrics(filtered);m.tx=filtered.transactions;
+    m.life=m.tx.filter(t=>t.category?t.category==='생활비':['hyundai','kb'].includes(t.card)).reduce((n,t)=>n+t.amount,0)+filtered.cashTransfers.filter(t=>t.category==='생활비').reduce((n,t)=>n+t.amount,0);m.remaining=s.budget-m.life;
+    const months=[];let cursor=range.from.slice(0,7),cumulative=0;
+    while(cursor<=range.to.slice(0,7)){
+      const monthState={...filtered};for(const key of keys)monthState[key]=filtered[key].filter(t=>t.date.startsWith(cursor));
+      const item=MoneyModel.metrics(monthState);cumulative+=item.net;months.push({month:cursor,revenue:item.revenue,consumption:item.consumption,net:item.net,cumulative});
+      let [year,month]=cursor.split('-').map(Number);if(++month>12){year++;month=1;}cursor=year+'-'+String(month).padStart(2,'0');
+    }
+    return {data:filtered,metrics:m,months,undated:s.pgDeposits.filter(t=>!t.date).length};
+  }
+  return {bounds,filter,report};
+})();
+if(typeof module!=='undefined')module.exports=PeriodModel;
