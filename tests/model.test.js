@@ -66,3 +66,12 @@ for(const change of [x=>x.soliSales[0].contractName='',x=>x.rigeonSales[0].contr
 personal.soliSales=[];assert.equal(metrics(personal).net,personalBase+200000);
 const v3=seed();v3.version=3;delete v3.soliSales;delete v3.rigeonSales;const v4=validate(v3);assert.equal(v4.version,4);assert.deepEqual(v4.soliSales,[]);assert.deepEqual(v4.pgDeposits,v3.pgDeposits);
 console.log('PASS: 솔이·리건이 독립 기록, 합산·수정·삭제·검증·백업·v3 이전');
+const {koreaDate,assetReport}=require('../assets/model.js');
+assert.equal(koreaDate(new Date('2026-12-31T14:59:59Z')),'2026-12-31');assert.equal(koreaDate(new Date('2026-12-31T15:00:00Z')),'2027-01-01');
+const annualState=seed();annualState.pgDeposits=[{id:'old',pg:'토스페이먼츠',date:'2025-12-31',amount:999,source:'수동'},{id:'jan',pg:'토스페이먼츠',date:'2026-01-01',amount:1000,source:'수동'},{id:'dec',pg:'나이스페이',date:'2026-12-31',amount:2000,source:'수동'},{id:'next',pg:'나이스페이',date:'2027-01-01',amount:4000,source:'수동'},{id:'unknown',pg:'KG이니시스',date:null,amount:500,source:'이전 합계'}];
+annualState.transactions=[{id:'jan-spend',date:'2026-01-15',card:'kb',merchant:'test',amount:300,source:'수동'},{id:'refund',date:'2026-02-01',card:'kb',merchant:'test',amount:-100,source:'수동'},{id:'new-year',date:'2027-01-01',card:'kb',merchant:'test',amount:50,source:'수동'}];validate(annualState);
+let report=assetReport(annualState,new Date('2026-12-31T14:59:59Z'));assert.equal(report.year,2026);assert.equal(report.annual.revenue,3000);assert.equal(report.annual.consumption,200);assert.equal(report.annual.net,2800);assert.equal(report.months[0].net,700);assert.equal(report.months[1].net,100);assert.equal(report.months[11].cumulative,2800);assert.equal(report.undatedAmount,500);
+report=assetReport(annualState,new Date('2026-12-31T15:00:00Z'));assert.equal(report.year,2027);assert.equal(report.annual.revenue,4000);assert.equal(report.annual.consumption,50);assert.equal(report.months[0].net,3950);
+report=assetReport(annualState,new Date('2026-01-20T00:00:00Z'));assert.equal(report.annual.revenue,1000);assert.equal(report.annual.consumption,300);assert.equal(report.months[11].net,0);
+const invalidDay=seed();invalidDay.transactions[0].date='2027-02-29';assert.throws(()=>validate(invalidDay));
+console.log('PASS: 한국 자정·연도 전환, 연/월 집계, 미래·과거·날짜미확인 제외, 취소 반영');

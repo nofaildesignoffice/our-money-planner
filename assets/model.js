@@ -28,6 +28,23 @@
     pg:[{name:'토스페이먼츠',gross:8600000,refund:180000,fee:250000,paid:5800000},{name:'나이스페이',gross:5200000,refund:80000,fee:150000,paid:3500000},{name:'KG이니시스',gross:3400000,refund:40000,fee:100000,paid:2300000}]
   };}
   const sum=a=>a.reduce((n,x)=>n+x,0);
+  const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+  function koreaDate(now=new Date()){
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+    const part=key=>parts.find(p=>p.type===key).value;return part('year')+'-'+part('month')+'-'+part('day');
+  }
+  function assetReport(s,now=new Date()){
+    const today=koreaDate(now),year=Number(today.slice(0,4));
+    const blank=()=>({paid:0,works:0,soli:0,rigeon:0,cardSpend:0,cashSpend:0,revenue:0,consumption:0,net:0});
+    const months=Array.from({length:12},(_,i)=>({month:year+'-'+String(i+1).padStart(2,'0'),...blank()}));
+    for(const [key,rows] of [['paid',s.pgDeposits],['works',s.worksSales],['soli',s.soliSales],['rigeon',s.rigeonSales],['cardSpend',s.transactions],['cashSpend',s.cashTransfers.filter(t=>!excludedCash(t))]]){
+      for(const t of rows)if(t.date&&t.date.startsWith(year+'-')&&t.date<=today)months[Number(t.date.slice(5,7))-1][key]+=t.amount;
+    }
+    const annual=blank();let cumulative=0;
+    for(const m of months){m.revenue=m.paid+m.works+m.soli+m.rigeon;m.consumption=m.cardSpend+m.cashSpend;m.net=m.revenue-m.consumption;m.cumulative=cumulative+=m.net;for(const key of Object.keys(annual))annual[key]+=m[key];}
+    const undated=s.pgDeposits.filter(t=>!t.date);
+    return {today,year,annual,months,undatedCount:undated.length,undatedAmount:sum(undated.map(t=>t.amount))};
+  }
   function metrics(s){
     const tx=s.transactions.filter(t=>t.date.startsWith(s.month));
     const life=sum(tx.filter(t=>['kb','hyundai'].includes(t.card)).map(t=>t.amount))+sum(s.cashTransfers.filter(t=>t.date.startsWith(s.month)&&t.category==='생활비').map(t=>t.amount));
@@ -55,7 +72,7 @@
     if(!Array.isArray(s.transactions)||s.transactions.length>10000)throw Error('거래 형식을 확인해주세요.');
     const seen=new Set();
     for(const t of s.transactions){
-      if(!t||typeof t.id!=='string'||seen.has(t.id)||!cards.some(c=>c.id===t.card)||typeof t.merchant!=='string'||t.merchant.length>120||typeof t.source!=='string'||t.source.length>30||!/^2026-12-(0[1-9]|[12][0-9]|3[01])$/.test(t.date)||!Number.isSafeInteger(t.amount)||Math.abs(t.amount)>1e10)throw Error('거래 데이터에 잘못된 값이 있습니다.');
+      if(!t||typeof t.id!=='string'||seen.has(t.id)||!cards.some(c=>c.id===t.card)||typeof t.merchant!=='string'||t.merchant.length>120||typeof t.source!=='string'||t.source.length>30||!validDate(t.date)||!Number.isSafeInteger(t.amount)||Math.abs(t.amount)>1e10)throw Error('거래 데이터에 잘못된 값이 있습니다.');
       seen.add(t.id);
     }
     for(const c of cards)if(!s.bills||!s.bills[c.id]||!money(s.bills[c.id].amount)||typeof s.bills[c.id].confirmed!=='boolean')throw Error('카드대금 형식을 확인해주세요.');
@@ -86,6 +103,6 @@
     }
     return s;
   }
-  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames};root.MoneyModel=api;
+  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport};root.MoneyModel=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

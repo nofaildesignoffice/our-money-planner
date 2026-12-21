@@ -31,3 +31,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 #incomeHistory{scroll-margin-top:24px}#incomeHistory [role="tabpanel"]{margin:0;padding:0;border:0}#comel>.card{margin-bottom:28px}
 
 #businessKpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.home-flow .money-path{grid-template-columns:repeat(3,minmax(0,1fr))}#incomeHistory>.history-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#incomeHistory>.history-tabs button{padding:10px 8px}@media(max-width:760px){#incomeHistory>.history-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#businessKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.asset-detail{margin-top:24px}.asset-month-label{font-size:12px;min-width:150px}#assetMonthRows td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
