@@ -50,3 +50,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 #businessKpis>.card:first-child .label{font-size:15px}#businessKpis>.card:first-child .value{font-size:40px;letter-spacing:-1px}#businessKpis>.card:first-child .value small{font-size:16px}#businessKpis>.card:first-child .foot{font-size:13px;margin-top:16px}@media(max-width:760px){#businessKpis>.card:first-child .value{font-size:32px}}
 
 .history-tabs{padding:0;border:0;border-radius:8px;background:#f5f5f5}.history-tabs [role=tab]{border-radius:8px;background:transparent}.history-tabs [aria-selected=true]{background:#222;color:#fff;border-color:#222}.sidebar{background:#fff}.sidebar .nav-item.active,.sidebar .nav-item.active:hover{background:#222;color:#fff;border-color:#222}.sidebar .nav-item.active:before{content:none;display:none}
+
+.period-fields>.period-mode-label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}.period-mode-label>span{white-space:nowrap}
