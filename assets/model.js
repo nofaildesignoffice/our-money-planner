@@ -1,15 +1,21 @@
 (function(root){
   'use strict';
   const cards=[
-    {id:'lotte',name:'롯데',purpose:'내 사업비',day:1,color:'#333333'},
-    {id:'woori',name:'우리',purpose:'비상 지출',day:3,color:'#666666'},
+    {id:'lotte',name:'롯데',purpose:'리건 사업비',day:1,color:'#333333'},
+    {id:'woori',name:'우리',purpose:'기타',day:3,color:'#666666'},
     {id:'kb',name:'국민',purpose:'생활비',day:12,color:'#888888'},
-    {id:'samsung',name:'삼성',purpose:'여자친구 사업비',day:13,color:'#555555'},
+    {id:'samsung',name:'삼성',purpose:'솔이 사업비',day:13,color:'#555555'},
     {id:'hyundai',name:'현대',purpose:'생활비',day:15,color:'#222222'}
   ];
   const contractTypes=['1:1 컨설팅','브랜드 전략 컨설팅','브랜드 진단 리포트','메타교육','업무자동화','직접입력'];
   const pgNames=['토스페이먼츠','나이스페이','KG이니시스'];
-  const cashCategories=['생활비','코멜 사업비','코멜웍스 사업비','비상 지출','기타','카드대금 납부','내부 이체'];
+  const expenseCategories=['생활비','솔이 사업비','리건 사업비','가족 행사','지인 경조사','여행','기타'];
+  const categoryAliases={'코멜 사업비':'솔이 사업비','여자친구 사업비':'솔이 사업비','코멜웍스 사업비':'리건 사업비','내 사업비':'리건 사업비','비상 지출':'기타'};
+  const normalizeCategory=value=>categoryAliases[value]||value;
+  const expenseCategory=t=>normalizeCategory(t.category||cards.find(c=>c.id===t.card)?.purpose||'');
+  const cashCategories=[...expenseCategories,...Object.keys(categoryAliases),'카드대금 납부','내부 이체'];
+  function expenseBreakdown(s){const totals={'생활비':0,'솔이 사업비':0,'리건 사업비':0,'기타':0};for(const t of [...s.transactions,...s.cashTransfers.filter(t=>!excludedCash(t))]){const category=expenseCategory(t),group=['가족 행사','지인 경조사','여행','기타'].includes(category)?'기타':category;if(Object.hasOwn(totals,group))totals[group]+=t.amount;}return totals;}
+
   const excludedCash=t=>['카드대금 납부','내부 이체'].includes(t.category);
   function seed(){return {version:4,soliSales:[],rigeonSales:[],month:'2026-12',budget:2000000,worksSales:[],cashTransfers:[],pgDeposits:pgNames.map((pg,i)=>({id:'pg-demo-'+i,pg,date:'2026-12-18',amount:[5800000,3500000,2300000][i],source:'예시'})),
     transactions:[
@@ -47,7 +53,7 @@
   }
   function metrics(s){
     const tx=s.transactions.filter(t=>t.date.startsWith(s.month));
-    const life=sum(tx.filter(t=>['kb','hyundai'].includes(t.card)).map(t=>t.amount))+sum(s.cashTransfers.filter(t=>t.date.startsWith(s.month)&&t.category==='생활비').map(t=>t.amount));
+    const life=sum(tx.filter(t=>expenseCategory(t)==='생활비').map(t=>t.amount))+sum(s.cashTransfers.filter(t=>t.date.startsWith(s.month)&&t.category==='생활비').map(t=>t.amount));
     const due=sum(cards.map(c=>s.bills[c.id].amount));
     const pgNet=sum(s.pg.map(p=>p.gross-p.refund-p.fee));
     const pgTotals=pgNames.map(name=>({name,amount:sum(s.pgDeposits.filter(t=>t.pg===name).map(t=>t.amount))}));
@@ -73,6 +79,7 @@
     const seen=new Set();
     for(const t of s.transactions){
       if(!t||typeof t.id!=='string'||seen.has(t.id)||!cards.some(c=>c.id===t.card)||typeof t.merchant!=='string'||t.merchant.length>120||typeof t.source!=='string'||t.source.length>30||!validDate(t.date)||!Number.isSafeInteger(t.amount)||Math.abs(t.amount)>1e10)throw Error('거래 데이터에 잘못된 값이 있습니다.');
+      if(t.category!==undefined&&!expenseCategories.includes(normalizeCategory(t.category)))throw Error('카드 지출 분류를 확인해주세요.');
       seen.add(t.id);
     }
     for(const c of cards)if(!s.bills||!s.bills[c.id]||!money(s.bills[c.id].amount)||typeof s.bills[c.id].confirmed!=='boolean')throw Error('카드대금 형식을 확인해주세요.');
@@ -103,6 +110,6 @@
     }
     return s;
   }
-  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport};root.MoneyModel=api;
+  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport,expenseCategories,normalizeCategory,expenseCategory,expenseBreakdown};root.MoneyModel=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

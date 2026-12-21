@@ -2,13 +2,13 @@
 const OPS_KEY='our-money-operations-v1';
 let ops={queue:[],rules:[],jobs:[],audit:[]};
 try{const parsed=JSON.parse(localStorage.getItem(OPS_KEY)||'null');if(parsed&&['queue','rules','jobs','audit'].every(k=>Array.isArray(parsed[k])))ops=parsed;}catch{}
-const categories=['생활비','코멜 사업비','코멜웍스 사업비','비상 지출','기타','코멜 입금','코멜웍스 입금','솔이 입금','리건이 입금','카드대금 납부','내부 이체','중복 제외'];
+const categories=[...expenseCategories,'코멜 입금','코멜웍스 입금','솔이 입금','리건이 입금','카드대금 납부','내부 이체','중복 제외'];
 const kstTime=iso=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}).format(new Date(iso));
 function opsSave(){try{localStorage.setItem(OPS_KEY,JSON.stringify(ops));}catch{toast('관리 기록 저장에 실패했습니다. 저장 공간을 확인해주세요.');}renderOps();}
 function audit(action,detail){ops.audit.unshift({id:uid(),at:new Date().toISOString(),action,detail});}
 function opsTab(id){$$('[data-ops]').forEach(b=>{const selected=b.dataset.ops===id;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$('#'+b.dataset.ops+'Pane').hidden=!selected;});}
 $$('[data-ops]').forEach(b=>{b.addEventListener('click',()=>opsTab(b.dataset.ops));b.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();const tabs=$$('[data-ops]'),i=e.key==='Home'?0:e.key==='End'?tabs.length-1:(tabs.indexOf(b)+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;opsTab(tabs[i].dataset.ops);tabs[i].focus();});});
-const optionHtml=(selected,values=categories)=>'<option value="">분류 선택</option>'+values.map(v=>`<option ${selected===v?'selected':''}>${esc(v)}</option>`).join('');
+const optionHtml=(selected,values=categories)=>'<option value="">분류 선택</option>'+values.map(v=>`<option ${normalizeCategory(selected)===v?'selected':''}>${esc(v)}</option>`).join('');
 $('#ruleCategory').innerHTML=optionHtml('');$('#ruleCategory').required=true;
 function renderOps(){
   $('#reviewList').innerHTML=ops.queue.filter(t=>t.status==='pending').map(t=>{

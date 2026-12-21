@@ -17,7 +17,7 @@ const PeriodModel=(()=>{
   function filter(s,range){const result={...s};for(const key of keys)result[key]=s[key].filter(t=>t.date&&t.date>=range.from&&t.date<=range.to);return result;}
   function report(s,range){
     const filtered=filter(s,range),m=MoneyModel.metrics(filtered);m.tx=filtered.transactions;
-    m.life=m.tx.filter(t=>t.category?t.category==='생활비':['hyundai','kb'].includes(t.card)).reduce((n,t)=>n+t.amount,0)+filtered.cashTransfers.filter(t=>t.category==='생활비').reduce((n,t)=>n+t.amount,0);m.remaining=s.budget-m.life;
+    m.life=m.tx.filter(t=>MoneyModel.expenseCategory(t)==='생활비').reduce((n,t)=>n+t.amount,0)+filtered.cashTransfers.filter(t=>t.category==='생활비').reduce((n,t)=>n+t.amount,0);m.remaining=s.budget-m.life;
     const months=[];let cursor=range.from.slice(0,7),cumulative=0;
     while(cursor<=range.to.slice(0,7)){
       const monthState={...filtered};for(const key of keys)monthState[key]=filtered[key].filter(t=>t.date.startsWith(cursor));
