@@ -17,6 +17,7 @@
   function expenseBreakdown(s){const totals={'생활비':0,'솔이 사업비':0,'리건 사업비':0,'기타':0};for(const t of [...s.transactions,...s.cashTransfers.filter(t=>!excludedCash(t))]){const category=expenseCategory(t),group=['가족 행사','지인 경조사','여행','기타'].includes(category)?'기타':category;if(Object.hasOwn(totals,group))totals[group]+=t.amount;}return totals;}
 
   const excludedCash=t=>['카드대금 납부','내부 이체'].includes(t.category);
+  function cashOwner(t){if(t.bank==='신한은행')return '김솔이';if(t.bank==='카카오뱅크')return '양인규';if(['김솔이','솔이','여자친구'].includes(t.payer))return '김솔이';if(['양인규','리건','리건이','나'].includes(t.payer))return '양인규';return '';}
   function cashBankTotals(s){const rows=s.cashTransfers.filter(t=>!excludedCash(t));return ['신한은행','카카오뱅크'].map(bank=>({bank,amount:rows.filter(t=>t.bank===bank).reduce((n,t)=>n+t.amount,0),count:rows.filter(t=>t.bank===bank).length}));}
   function seed(){return {version:4,soliSales:[],rigeonSales:[],month:'2026-12',budget:2000000,worksSales:[],cashTransfers:[],pgDeposits:pgNames.map((pg,i)=>({id:'pg-demo-'+i,pg,date:'2026-12-18',amount:[5800000,3500000,2300000][i],source:'예시'})),
     transactions:[
@@ -111,6 +112,6 @@
     }
     return s;
   }
-  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport,expenseCategories,normalizeCategory,expenseCategory,expenseBreakdown,cashBankTotals};root.MoneyModel=api;
+  const api={cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport,expenseCategories,normalizeCategory,expenseCategory,expenseBreakdown,cashBankTotals,cashOwner};root.MoneyModel=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
