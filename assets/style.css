@@ -91,3 +91,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 #expenses>#bills{margin-bottom:32px}
 
 #cashOverview{margin-bottom:32px}#cashOverview>.section-head{flex-direction:column;align-items:flex-start;gap:8px}#cashOverview .bill-total{width:auto;justify-content:flex-start;text-align:left}#cashBankCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#cashBankCards .bill-card{border:1px solid var(--line);padding:20px;min-width:0}#cashBankCards h3{font-size:16px}#cashBankCards .bill-date{margin-top:8px}#cashBankCards .value{font-size:24px;margin:22px 0 0}#cashBankCards .value small{font-size:13px}#cashBankUnknown{margin-top:12px}@media(max-width:600px){#cashBankCards{grid-template-columns:1fr}#cashBankCards .bill-card{padding:16px}#cashBankCards .value{font-size:21px}}
+
+.bill-purpose{margin-bottom:12px}.bill-purpose>span{display:inline-flex;align-items:center;padding:4px 9px;border-radius:6px;background:#f5f5f5;color:#555;font-size:11px;font-weight:600;line-height:1.5}

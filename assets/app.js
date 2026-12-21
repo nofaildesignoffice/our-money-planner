@@ -32,7 +32,7 @@ $('#recentRows').innerHTML=[...m.tx].sort((a,b)=>b.date.localeCompare(a.date)).s
 }
 function renderBills(){
 setText('#billTotal',won(cards.reduce((sum,c)=>sum+state.bills[c.id].amount,0)));
-$('#billCards').innerHTML=[...cards].sort((a,b)=>a.day-b.day).map(c=>`<article class="card bill-card" style="--card-color:${c.color}"><div class="bill-top"><h3>${c.name}카드</h3><span class="pill gray">${state.bills[c.id].confirmed?'확인 완료':'예정'}</span></div><p class="small muted bill-date">1월 ${c.day}일 결제</p><div class="value">${fmt(state.bills[c.id].amount)}<small>원</small></div><button class="primary" data-edit-bill="${c.id}" aria-label="${c.name}카드 결제금액 수정">금액 수정</button></article>`).join('');
+$('#billCards').innerHTML=[...cards].sort((a,b)=>a.day-b.day).map(c=>`<article class="card bill-card" style="--card-color:${c.color}"><div class="bill-purpose"><span>${esc(c.purpose)}</span></div><div class="bill-top"><h3>${c.name}카드</h3><span class="pill gray">${state.bills[c.id].confirmed?'확인 완료':'예정'}</span></div><p class="small muted bill-date">1월 ${c.day}일 결제</p><div class="value">${fmt(state.bills[c.id].amount)}<small>원</small></div><button class="primary" data-edit-bill="${c.id}" aria-label="${c.name}카드 결제금액 수정">금액 수정</button></article>`).join('');
 }
 function renderBusiness(m){
 const unknown=state.pgDeposits.filter(t=>!t.date);$('#pgUndated').innerHTML=unknown.length?'<details class="asset-detail"><summary>입금일 확인 필요 '+unknown.length+'건 · 기간 합계 제외</summary>'+unknown.map(t=>`<div class="ops-item">${esc(t.pg)} · ${won(t.amount)} · ${actions('pg',t.id)}</div>`).join('')+'</details>':'';
