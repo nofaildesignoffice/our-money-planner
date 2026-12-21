@@ -37,7 +37,7 @@ $('#reviewList').addEventListener('click',e=>{
   if(!category){toast('분류를 선택해주세요.');return;}
   const excluded=['카드대금 납부','내부 이체','중복 제외'].includes(category),isIncome=category.endsWith('입금');
   if(!excluded&&((t.direction==='입금')!==isIncome)){toast('입출금 방향과 분류가 맞지 않습니다.');return;}
-  if(isIncome&&category==='코멜 입금'){toast('코멜 입금은 PG사와 기존 입금 기록을 확인한 뒤 매출에서 기록해주세요.');return;}
+  if(isIncome&&category==='코멜 입금'){toast('코멜 입금은 PG사와 기존 입금 기록을 확인한 뒤 소득에서 기록해주세요.');return;}
   if(isIncome&&!contract){toast('입금의 계약명을 입력해주세요.');return;}
   if(!confirm(`체험용 ${t.merchant} ${won(t.amount)}을 ‘${category}’로 ${excluded?'제외':'장부에 반영'}할까요?`))return;
   try{
