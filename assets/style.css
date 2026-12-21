@@ -75,3 +75,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 .workspace .kpis{gap:16px;border:0;background:transparent}
 :is(#overview,#revenue,#consumption,#assets) .kpis>.card.kpi{border:1px solid var(--line)!important;border-radius:12px;background:#fff;padding:24px!important;min-width:0;box-shadow:none}
 @media(max-width:760px){.workspace .kpis{gap:12px}:is(#overview,#revenue,#consumption,#assets) .kpis>.card.kpi{padding:18px 14px!important}}
+
+.period-fields>.period-date-label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}.period-date-label>span{white-space:nowrap}.period-date-label>input{width:100%;min-width:0}
