@@ -11,7 +11,6 @@ $$('[data-ops]').forEach(b=>{b.addEventListener('click',()=>opsTab(b.dataset.ops
 const optionHtml=(selected,values=categories)=>'<option value="">분류 선택</option>'+values.map(v=>`<option ${selected===v?'selected':''}>${esc(v)}</option>`).join('');
 $('#ruleCategory').innerHTML=optionHtml('');$('#ruleCategory').required=true;
 function renderOps(){
-  setText('#dataNoticeText',`확인 대기 ${ops.queue.filter(t=>t.status==='pending').length}건 · 업로드 ${ops.jobs.length}건 · 서버 미연결`);
   $('#reviewList').innerHTML=ops.queue.filter(t=>t.status==='pending').map(t=>{
     const rule=ops.rules.find(r=>r.institution===t.institution&&t.merchant.includes(r.keyword));
     return `<article class="review-item" data-review="${esc(t.id)}"><div class="section-head"><div><h3>${esc(t.merchant)} · ${won(t.amount)}</h3><p>${esc(t.institution)} · ${esc(t.owner)} · ${esc(t.date)} · ${esc(t.direction)}</p></div><span class="pill">예시 · 미반영</span></div><p class="ops-meta">${esc(t.message)}${rule?' · 규칙 제안: '+esc(rule.category):''}</p><div class="review-fields"><label>분류<select data-category>${optionHtml(rule?.category||'')}</select></label><label>계약명 / 메모<input data-contract maxlength="120" placeholder="입금 분류일 때 계약명 입력"></label></div><div class="ops-actions"><button data-apply="${esc(t.id)}">분류 확인 후 반영</button><button class="quiet" data-dismiss="${esc(t.id)}">중복·대상 아님</button></div></article>`;
