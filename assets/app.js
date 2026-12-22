@@ -261,16 +261,28 @@ window.addEventListener('popstate',()=>showTab(location.hash.slice(1),false));wi
   document.addEventListener('focusin',e=>{if(open&&!popup.contains(e.target)&&e.target!==trigger)close();});document.addEventListener('close-choices',()=>close());window.addEventListener('resize',()=>close());document.addEventListener('scroll',e=>{if(!popup.contains(e.target))close();},true);input.addEventListener('change',sync);sync();
 })();
 
-// Mobile navigation is a disclosure; desktop navigation stays visible.
+// Reuse the desktop navigation inside a modal drawer on mobile.
 (()=>{
   const sidebar=document.querySelector('.sidebar'),toggle=document.getElementById('mobileMenuToggle'),nav=document.getElementById('dashboardNav');
-  const mobile=matchMedia('(max-width:760px)');
-  const close=(restore=false)=>{sidebar.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');if(restore)toggle.focus({preventScroll:true});};
-  toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';sidebar.classList.toggle('menu-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)document.dispatchEvent(new Event('close-choices'));});
-  nav.addEventListener('click',e=>{if(mobile.matches&&e.target.closest('[data-tab]')){close();const title=document.getElementById('pageTitle');title.setAttribute('tabindex','-1');title.focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sidebar.classList.contains('menu-open')){e.preventDefault();close(true);}});
-  document.addEventListener('pointerdown',e=>{if(mobile.matches&&!sidebar.contains(e.target))close();});
-  document.addEventListener('focusin',e=>{if(mobile.matches&&!sidebar.contains(e.target))close();});
-  mobile.addEventListener('change',()=>{const focused=nav.contains(document.activeElement);close(mobile.matches&&focused);});
-  window.addEventListener('popstate',()=>close());
+  const mobile=matchMedia('(max-width:760px)'),anchor=document.createComment('desktop navigation');nav.before(anchor);
+  const drawer=document.createElement('dialog');drawer.id='mobileNavDrawer';drawer.className='mobile-drawer';drawer.setAttribute('aria-labelledby','mobileNavTitle');
+  drawer.innerHTML='<div class="mobile-drawer-head"><strong id="mobileNavTitle">우리의 돈관리</strong><button type="button" aria-label="메뉴 닫기" class="mobile-drawer-close">×</button></div>';
+  sidebar.append(drawer);let savedY=0,oldOverflow='';
+  const close=(restore=true)=>{
+    if(!drawer.open)return;
+    drawer.close();anchor.after(nav);toggle.setAttribute('aria-expanded','false');document.documentElement.style.overflow=oldOverflow;
+    window.scrollTo({top:savedY,left:0,behavior:'instant'});if(restore&&mobile.matches)toggle.focus({preventScroll:true});
+  };
+  toggle.addEventListener('click',()=>{
+    if(!mobile.matches)return;if(drawer.open){close();return;}
+    document.dispatchEvent(new Event('close-choices'));savedY=scrollY;oldOverflow=document.documentElement.style.overflow;
+    drawer.append(nav);drawer.showModal();document.documentElement.style.overflow='hidden';toggle.setAttribute('aria-expanded','true');
+    (nav.querySelector('[aria-current=page]')||drawer.querySelector('button')).focus({preventScroll:true});
+  });
+  drawer.querySelector('.mobile-drawer-close').addEventListener('click',()=>close());
+  drawer.addEventListener('cancel',e=>{e.preventDefault();close();});
+  drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});
+  nav.addEventListener('click',e=>{if(drawer.open&&e.target.closest('[data-tab]')){close(false);const title=document.getElementById('pageTitle');title.setAttribute('tabindex','-1');title.focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});}});
+  mobile.addEventListener('change',()=>{if(!mobile.matches)close(false);});
+  window.addEventListener('popstate',()=>close(false));
 })();

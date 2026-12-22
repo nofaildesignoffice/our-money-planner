@@ -198,3 +198,19 @@ button{transition:background-color 160ms ease,color 160ms ease,border-color 160m
   #consumptionSummary>.expense-total-card:first-child{flex-direction:column;align-items:flex-start}.expense-donut{width:144px;align-self:center}
   .liability-kpis .value,#homeCurrentAssets>.kpi .value{font-size:21px}
 }
+
+/* Mobile modal side navigation; desktop sidebar is unchanged. */
+.mobile-drawer:not([open]){display:none}
+@media(max-width:760px){
+  .sidebar .mobile-menu-toggle{width:44px;padding:0;border:0;background:transparent;color:inherit}
+  .sidebar .mobile-menu-toggle:hover{background:transparent}
+  .sidebar .mobile-drawer{position:fixed;inset:0 auto 0 0;margin:0;width:min(300px,calc(100vw - 56px));height:100dvh;max-height:100dvh;max-width:none;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));border:0;border-right:1px solid var(--line);border-radius:0;background:#fff;color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+  .mobile-drawer::backdrop{background:#0008}
+  .mobile-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+  .mobile-drawer-head strong{font-size:18px}
+  .mobile-drawer-close{width:44px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font-size:28px;font-weight:400}
+  .sidebar .mobile-drawer #dashboardNav{display:flex;flex-direction:column;gap:8px;margin:0}
+  .mobile-drawer[open]{animation:mobile-drawer-enter 220ms cubic-bezier(.22,1,.36,1)}
+  @keyframes mobile-drawer-enter{from{translate:-100% 0}to{translate:0 0}}
+}
+@media(prefers-reduced-motion:reduce){.mobile-drawer[open]{animation:none}}

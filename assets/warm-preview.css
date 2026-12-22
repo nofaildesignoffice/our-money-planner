@@ -17,3 +17,5 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid #746A63}dialo
 
 /* White native calendar icons across the warm preview. */
 input:is([type=date],[type=month],[type=week],[type=datetime-local])::-webkit-calendar-picker-indicator{filter:brightness(0) invert(1);opacity:1}
+
+@media(max-width:760px){.sidebar .mobile-drawer{background:#393431;color:var(--ink)}.sidebar .mobile-drawer-close{background:transparent;color:var(--ink)}}
