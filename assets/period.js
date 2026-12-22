@@ -4,6 +4,7 @@ const PeriodModel=(()=>{
   function bounds(mode,month,from,to,now=new Date()){
     const today=MoneyModel.koreaDate(now);
     if(mode==='year')return {from:today.slice(0,4)+'-01-01',to:today};
+    if(mode==='currentMonth'){mode='month';month=today.slice(0,7);}
     if(mode==='month'){
       if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('조회 월을 선택해주세요.');
       const [y,m]=month.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate();

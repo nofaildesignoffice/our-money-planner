@@ -6,14 +6,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const KEY='our-money-prototype-v1';let state=seed(),storageAvailable=true,toastTimer,activeTab='overview',cachedMetrics;
 const tabInfo={overview:['홈','소득, 지출, 자산의 흐름을 한눈에 확인하세요.'],revenue:['소득','코멜·코멜웍스·솔이·리건이의 입금액을 관리하세요.'],consumption:['지출','카드대금, 카드 사용내역, 현금 이체를 함께 관리하세요.'],assets:['자산','한국 시간 기준 조회 기간의 소득·지출·자산을 확인하세요.'],data:['데이터 관리','문자 수집, 분류, 문서 업로드와 반영 내역을 관리하세요.'],settings:['설정','연결 상태를 확인하고 기록을 보관하세요.']};
 try{const raw=localStorage.getItem(KEY);if(raw)state=validate(JSON.parse(raw));}catch(e){storageAvailable=false;}
-let periodMode='year',periodRange=PeriodModel.bounds('year'),viewState=state,periodResult,renderRange=periodRange;
+let periodMode='currentMonth',periodRange=PeriodModel.bounds('currentMonth'),viewState=state,periodResult,renderRange=periodRange;
 const periodSelections={shared:null,assets:{mode:'current',range:PeriodModel.currentBounds(state),inputMode:'current',month:koreaDate().slice(0,7),from:koreaDate(),to:koreaDate()}};
 function switchPeriodContext(nextTab){
   const previous=activeTab==='assets'?'assets':'shared',next=nextTab==='assets'?'assets':'shared';
   if(previous===next)return;
   periodSelections[previous]={mode:periodMode,range:periodRange,inputMode:$('#periodMode').value,month:$('#periodMonthInput').value,from:$('#periodFrom').value,to:$('#periodTo').value};
-  const saved=periodSelections[next],option=$('#periodMode').options[0];
-  option.value=next==='assets'?'current':'year';option.textContent=next==='assets'?'현재 자산':'올해 · 자동';
+  const saved=periodSelections[next];
+  $('#periodMode').innerHTML=(next==='assets'?'<option value="current">현재 자산</option>':'<option value="currentMonth">이번 달 · 자동</option><option value="year">올해 · 자동</option>')+'<option value="month">월별</option><option value="range">기간 직접 선택</option>';
   periodMode=saved.mode;periodRange=saved.range;$('#periodMode').value=saved.inputMode;
   $('#periodMonthInput').value=saved.month;$('#periodFrom').value=saved.from;$('#periodTo').value=saved.to;
   $('#periodMode').dispatchEvent(new Event('change'));$('#periodMonthInput').dispatchEvent(new Event('change'));
@@ -60,7 +60,7 @@ const businessValues=[['총 소득액',m.revenue],['코멜 입금액',m.paid],['
 }
 function summaryCards(values){return values.map(([l,v])=>`<article class="card kpi"><div class="label">${esc(l)}</div><div class="value">${fmt(v)}<small>원</small></div></article>`).join('');}
 function renderAssets(){const m=periodResult.metrics;setText('#assetYearTitle','기간별 자산');$('#assetSummary').innerHTML=summaryCards([['총 자산',m.net],['총 소득액',m.revenue],['총 지출액',m.consumption]]);$('#assetSummary>.card:first-child').insertAdjacentHTML('beforeend','<div class=foot>'+periodRange.from+' ~ '+periodRange.to+'</div>');$('#assetMonthRows').innerHTML=periodResult.months.map(t=>`<tr><td>${t.month}</td>${[t.revenue,t.consumption,t.net,t.cumulative].map(v=>`<td class="amount-cell">${won(v)}</td>`).join('')}</tr>`).join('');$('#assetList').innerHTML=[['코멜 입금액',m.paid],['코멜웍스 입금액',m.works],['솔이 입금액',m.soli],['리건이 입금액',m.rigeon],['카드 지출',-m.cardSpend],['현금 지출',-m.cashSpend]].map(([l,n])=>`<div><span>${l}</span><strong>${won(n)}</strong></div>`).join('')+`<div class="total"><span>기간 자산</span><span>${won(m.net)}</span></div>`;}
-function refreshAssetClock(){if(activeTab==='overview'||periodMode==='year'||periodMode==='current')render();}
+function refreshAssetClock(){if(activeTab==='overview'||periodMode==='year'||periodMode==='current'||periodMode==='currentMonth')render();}
 function scheduleAssetMidnight(){const now=new Date(),next=Date.parse(koreaDate(now)+'T00:00:00+09:00')+86400000;setTimeout(()=>{refreshAssetClock();scheduleAssetMidnight();},Math.max(100,next-now.getTime()+50));}
 window.addEventListener('focus',refreshAssetClock);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAssetClock();});scheduleAssetMidnight();
 
@@ -88,7 +88,7 @@ for(const id of ['#cashPayerFilter','#cashCategoryFilter'])$(id).addEventListene
 $('#cashFilterTags').addEventListener('click',e=>{const b=e.target.closest('[data-remove-category]');if(!b)return;const select=$('#cashCategoryFilter');Array.from(select.options).forEach(o=>{if(o.value===b.dataset.removeCategory)o.selected=false;});select.dispatchEvent(new Event('change',{bubbles:true}));($('#cashFilterTags button')||select.nextElementSibling).focus();});
 $('#clearCashFilters').addEventListener('click',()=>{$('#cashSearch').value='';for(const id of ['#cashPayerFilter','#cashCategoryFilter']){if($(id).multiple)Array.from($(id).options).forEach(o=>o.selected=false);else $(id).value='';$(id).dispatchEvent(new Event('change',{bubbles:true}));}});
 
-function render(){if(periodMode==='current')periodRange=PeriodModel.currentBounds(state);if(periodMode==='year')periodRange=PeriodModel.bounds('year');renderRange=activeTab==='overview'?PeriodModel.bounds('month',koreaDate().slice(0,7)):periodRange;periodResult=PeriodModel.report(state,renderRange);viewState=periodResult.data;cachedMetrics=periodResult.metrics;const m=cachedMetrics;m.due=cards.filter(billVisible).reduce((n,c)=>n+state.bills[c.id].amount,0);m.cashAfter=state.assets.cash-m.due;
+function render(){if(periodMode==='current')periodRange=PeriodModel.currentBounds(state);if(['year','currentMonth'].includes(periodMode))periodRange=PeriodModel.bounds(periodMode);renderRange=activeTab==='overview'?PeriodModel.bounds('month',koreaDate().slice(0,7)):periodRange;periodResult=PeriodModel.report(state,renderRange);viewState=periodResult.data;cachedMetrics=periodResult.metrics;const m=cachedMetrics;m.due=cards.filter(billVisible).reduce((n,c)=>n+state.bills[c.id].amount,0);m.cashAfter=state.assets.cash-m.due;
 if(activeTab==='overview'){renderOverview(m);$('#budgetCard').hidden=false;const monthLabel=renderRange.from.slice(0,4)+'년 '+Number(renderRange.from.slice(5,7))+'월';setText('#pageDescription',monthLabel+' 소득, 지출, 자산의 흐름을 한눈에 확인하세요.');setText('#budgetPeriodLabel',monthLabel+' · 월 생활비 예산 200만원');setText('#homeBillPeriod',monthLabel+' · 약정 결제일 기준');if(!cards.some(billVisible)){setText('#dueKpi','자료 없음');}if(!cards.some(billVisible))$('#schedule').innerHTML='<p class="muted small">이번 달 카드대금 자료가 없습니다.</p>';}
 else if(activeTab==='consumption'){renderBills();renderCardUsage();renderExpenses();renderCash(m);}
 else if(activeTab==='revenue'){renderBusiness(m);renderWorks(m);renderPerson(m,'soli');renderPerson(m,'rigeon');}else if(activeTab==='assets')renderAssets();else if(activeTab==='data'&&typeof renderOps==='function')renderOps();if(!storageAvailable)toast('저장 불가 · 내보내기로 보관해주세요');}

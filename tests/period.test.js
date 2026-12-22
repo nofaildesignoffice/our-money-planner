@@ -29,3 +29,8 @@ assert.deepEqual(P.currentBounds(cumulative,new Date('2026-12-31T15:00:00Z')),{f
 const empty=M.seed();for(const key of ['transactions','pgDeposits','worksSales','soliSales','rigeonSales','cashTransfers'])empty[key]=[];
 assert.deepEqual(P.currentBounds(empty,new Date('2026-12-22T00:00:00Z')),{from:'2026-12-22',to:'2026-12-22'});
 console.log('PASS current assets: prior years included, future excluded, Korean midnight, empty ledger');
+
+assert.deepEqual(P.bounds('currentMonth',null,null,null,new Date('2026-12-31T14:59:59Z')),{from:'2026-12-01',to:'2026-12-31'});
+assert.deepEqual(P.bounds('currentMonth',null,null,null,new Date('2026-12-31T15:00:00Z')),{from:'2027-01-01',to:'2027-01-31'});
+assert.deepEqual(P.bounds('currentMonth',null,null,null,new Date('2028-02-15T00:00:00Z')),{from:'2028-02-01',to:'2028-02-29'});
+console.log('PASS automatic current month: Korean month rollover and leap year');
