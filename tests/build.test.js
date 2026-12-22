@@ -16,5 +16,8 @@ for(const name of fs.readdirSync(root).filter(n=>n.endsWith('.html'))){
   else assert(fs.existsSync(path.join(root,decodeURIComponent(href.split(/[?#]/)[0]))),`${name}: broken ${href}`);
  }
 }
-for(const hex of ['#0B0F14','#0B1A5C','#2F5BFF','#D4F53C','#FFFFFF'])assert(read('assets/style.css').includes(hex),`missing brand color ${hex}`);
-console.log('PASS: standalone bundle syntax, entry parity, links, anchors, brand palette');
+for(const [,hex] of (read('assets/style.css')+read('assets/model.js')).matchAll(/#([\da-f]{8}|[\da-f]{6}|[\da-f]{3})\b/gi)){
+ const h=hex.length===3?hex.split('').map(c=>c+c).join(''):hex;
+ assert(h.slice(0,2)===h.slice(2,4)&&h.slice(2,4)===h.slice(4,6),`non-grayscale ${hex}`);
+}
+console.log('PASS: standalone bundle syntax, entry parity, links, anchors, monochrome palette');

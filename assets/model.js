@@ -1,11 +1,11 @@
 (function(root){
   'use strict';
   const cards=[
-    {id:'lotte',name:'롯데',purpose:'리건 사업비',day:1,color:'#0B1A5C'},
-    {id:'woori',name:'우리',purpose:'기타',day:3,color:'#59657C'},
-    {id:'kb',name:'국민',purpose:'생활비',day:12,color:'#2F5BFF'},
-    {id:'samsung',name:'삼성',purpose:'솔이 사업비',day:13,color:'#0B0F14'},
-    {id:'hyundai',name:'현대',purpose:'생활비',day:15,color:'#D4F53C'}
+    {id:'lotte',name:'롯데',purpose:'리건 사업비',day:1,color:'#333333'},
+    {id:'woori',name:'우리',purpose:'기타',day:3,color:'#666666'},
+    {id:'kb',name:'국민',purpose:'생활비',day:12,color:'#888888'},
+    {id:'samsung',name:'삼성',purpose:'솔이 사업비',day:13,color:'#555555'},
+    {id:'hyundai',name:'현대',purpose:'생활비',day:15,color:'#222222'}
   ];
   const contractTypes=['1:1 컨설팅','브랜드 전략 컨설팅','브랜드 진단 리포트','메타교육','업무자동화','직접입력'];
   const pgNames=['토스페이먼츠','나이스페이','KG이니시스'];
