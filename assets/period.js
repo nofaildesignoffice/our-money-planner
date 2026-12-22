@@ -32,6 +32,20 @@ const PeriodModel=(()=>{
     }
     return {data:filtered,metrics:m,months,undated:s.pgDeposits.filter(t=>!t.date).length};
   }
-  return {bounds,currentBounds,filter,report};
+  function assetRows(s,range,mode){
+    const filtered=filter(s,range);
+    if(mode!=='range'){
+      const m=MoneyModel.metrics(filtered);
+      return [{label:mode==='current'?'누적':range.from.slice(0,7),revenue:m.revenue,consumption:m.consumption,net:m.net,cumulative:m.net}];
+    }
+    const rows=[];let cumulative=0;
+    for(let day=range.from;day<=range.to;day=new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10)){
+      const m=MoneyModel.metrics(filter(filtered,{from:day,to:day}));
+      cumulative+=m.net;rows.push({label:day,revenue:m.revenue,consumption:m.consumption,net:m.net,cumulative});
+    }
+    return rows;
+  }
+  return {bounds,currentBounds,filter,report,assetRows};
+
 })();
 if(typeof module!=='undefined')module.exports=PeriodModel;

@@ -34,3 +34,12 @@ assert.deepEqual(P.bounds('currentMonth',null,null,null,new Date('2026-12-31T14:
 assert.deepEqual(P.bounds('currentMonth',null,null,null,new Date('2026-12-31T15:00:00Z')),{from:'2027-01-01',to:'2027-01-31'});
 assert.deepEqual(P.bounds('currentMonth',null,null,null,new Date('2028-02-15T00:00:00Z')),{from:'2028-02-01',to:'2028-02-29'});
 console.log('PASS automatic current month: Korean month rollover and leap year');
+
+const ledger=M.seed(),range={from:'2026-12-01',to:'2026-12-22'};
+assert.equal(P.assetRows(ledger,range,'current').length,1);
+assert.equal(P.assetRows(ledger,range,'current')[0].label,'누적');
+assert.equal(P.assetRows(ledger,range,'month')[0].label,'2026-12');
+const daily=P.assetRows(ledger,range,'range');assert.equal(daily.length,22);assert.equal(daily[0].label,'2026-12-01');assert.equal(daily[21].cumulative,P.report(ledger,range).metrics.net);
+assert.equal(P.assetRows(ledger,{from:'2026-12-31',to:'2027-01-01'},'range')[1].label,'2027-01-01');
+assert.equal(P.assetRows(ledger,{from:'2028-02-28',to:'2028-03-01'},'range').length,3);
+console.log('PASS asset ledger modes, daily cumulative totals, year boundary and leap day');
