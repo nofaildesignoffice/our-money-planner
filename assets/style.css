@@ -107,3 +107,5 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 :is(#billCards,#cashBankCards)>.bill-card>.value{margin-top:auto;padding-top:20px}
 
 #currentAssets{margin-bottom:40px}#currentAssets>.card{padding:28px}#currentAssetValue{font-size:40px;margin-top:20px}#currentAssetDate{margin-top:16px}#assetReport{border-top:1px solid var(--line);padding-top:40px}#assetReport>#periodFilter{margin-bottom:24px}@media(max-width:760px){#currentAssets{margin-bottom:32px}#assetReport{padding-top:32px}#currentAssetValue{font-size:32px}}
+
+#expenseBudget{margin-bottom:40px}#expenseBudgetMeter{background:#222;height:100%;width:0}@media(max-width:760px){#expenseBudget{margin-bottom:32px}}
