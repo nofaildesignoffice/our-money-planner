@@ -14,6 +14,11 @@ const PeriodModel=(()=>{
     if(Number(to.slice(0,4))-Number(from.slice(0,4))>10)throw Error('한 번에 최대 10년 범위를 조회할 수 있습니다.');
     return {from,to};
   }
+  function currentBounds(s,now=new Date()){
+    const today=MoneyModel.koreaDate(now);
+    const dates=keys.flatMap(key=>s[key].map(t=>t.date)).filter(date=>date&&date<=today).sort();
+    return {from:dates[0]||today,to:today};
+  }
   function filter(s,range){const result={...s};for(const key of keys)result[key]=s[key].filter(t=>t.date&&t.date>=range.from&&t.date<=range.to);return result;}
   function report(s,range){
     const filtered=filter(s,range),m=MoneyModel.metrics(filtered);m.tx=filtered.transactions;
@@ -26,6 +31,6 @@ const PeriodModel=(()=>{
     }
     return {data:filtered,metrics:m,months,undated:s.pgDeposits.filter(t=>!t.date).length};
   }
-  return {bounds,filter,report};
+  return {bounds,currentBounds,filter,report};
 })();
 if(typeof module!=='undefined')module.exports=PeriodModel;

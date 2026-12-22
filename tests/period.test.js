@@ -18,3 +18,14 @@ assert.equal(P.report(state,P.bounds('month','2026-12')).metrics.life,r.metrics.
 const annual=P.report(state,{from:'2026-01-01',to:'2026-12-31'});
 assert.equal(annual.months.length,12);assert.equal(annual.months.at(-1).cumulative,annual.metrics.net);
 console.log('기간 필터·한국 연도 전환·월별 합계·날짜 미확인·분류 집계 검사 통과');
+
+const cumulative=M.seed();
+cumulative.pgDeposits.push({id:'prior-year',date:'2024-05-01',pg:'토스페이먼츠',amount:1000});
+cumulative.pgDeposits.push({id:'future',date:'2028-01-01',pg:'토스페이먼츠',amount:5000});
+const current=P.currentBounds(cumulative,new Date('2026-12-22T00:00:00Z'));
+assert.deepEqual(current,{from:'2024-05-01',to:'2026-12-22'});
+assert.equal(P.report(cumulative,current).metrics.revenue,11601000);
+assert.deepEqual(P.currentBounds(cumulative,new Date('2026-12-31T15:00:00Z')),{from:'2024-05-01',to:'2027-01-01'});
+const empty=M.seed();for(const key of ['transactions','pgDeposits','worksSales','soliSales','rigeonSales','cashTransfers'])empty[key]=[];
+assert.deepEqual(P.currentBounds(empty,new Date('2026-12-22T00:00:00Z')),{from:'2026-12-22',to:'2026-12-22'});
+console.log('PASS current assets: prior years included, future excluded, Korean midnight, empty ledger');
