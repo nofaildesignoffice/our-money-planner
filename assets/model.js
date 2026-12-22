@@ -20,6 +20,7 @@
   function cashOwner(t){if(t.bank==='신한은행')return '김솔이';if(t.bank==='카카오뱅크')return '양인규';if(['김솔이','솔이','여자친구'].includes(t.payer))return '김솔이';if(['양인규','리건','리건이','나'].includes(t.payer))return '양인규';return '';}
   function cashBankTotals(s){const rows=s.cashTransfers.filter(t=>!excludedCash(t));return ['신한은행','카카오뱅크'].map(bank=>({bank,amount:rows.filter(t=>t.bank===bank).reduce((n,t)=>n+t.amount,0),count:rows.filter(t=>t.bank===bank).length}));}
   function installmentTotals(s){return cards.map(card=>{const rows=(s.debts||[]).filter(d=>d.type==='installment'&&d.lender===card.id&&d.balance>0);return {card:card.id,count:rows.length,balance:rows.reduce((n,d)=>n+d.balance,0),monthly:rows.reduce((n,d)=>n+d.monthly,0)};});}
+  function loanTotals(s){const names=[...new Set((s.debts||[]).filter(d=>d.type==='loan').map(d=>d.lender))];return names.map(lender=>{const rows=s.debts.filter(d=>d.type==='loan'&&d.lender===lender&&d.balance>0);return {lender,count:rows.length,balance:rows.reduce((n,d)=>n+d.balance,0),monthly:rows.reduce((n,d)=>n+d.monthly,0)};});}
   function seed(){return {version:4,debts:[],soliSales:[],rigeonSales:[],month:'2026-12',budget:2000000,worksSales:[],cashTransfers:[],pgDeposits:pgNames.map((pg,i)=>({id:'pg-demo-'+i,pg,date:'2026-12-18',amount:[5800000,3500000,2300000][i],source:'예시'})),
     transactions:[
       ['01','hyundai','장보기',184000],['02','kb','쿠팡 생활용품',126000],
@@ -117,10 +118,11 @@
     for(const d of s.debts){
       if(!d||!text(d.id,120)||debtIds.has(d.id)||!['installment','loan'].includes(d.type)||!['솔이','리건'].includes(d.owner)||!text(d.name,120)||!text(d.lender,120)||!money(d.original)||d.original===0||!money(d.balance)||d.balance>d.original||!money(d.monthly)||!date(d.nextDate))throw Error('부채의 이름·금액·납부일을 확인해주세요.');
       if(d.type==='installment'&&(!cards.some(c=>c.id===d.lender)||!Number.isInteger(d.months)||d.months<1||d.months>120||!Number.isInteger(d.remainingMonths)||d.remainingMonths<0||d.remainingMonths>d.months))throw Error('할부 카드와 회차를 확인해주세요.');
+      if(d.type==='loan'&&(d.months!==undefined||d.remainingMonths!==undefined)&&(!Number.isInteger(d.months)||d.months<1||d.months>600||!Number.isInteger(d.remainingMonths)||d.remainingMonths<0||d.remainingMonths>d.months))throw Error('대출 상환 회차를 확인해주세요.');
       debtIds.add(d.id);
     }
     return s;
   }
-  const api={installmentTotals,cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport,expenseCategories,normalizeCategory,expenseCategory,expenseBreakdown,cashBankTotals,cashOwner};root.MoneyModel=api;
+  const api={loanTotals,installmentTotals,cards,seed,metrics,validate,contractTypes,cashCategories,excludedCash,pgNames,koreaDate,assetReport,expenseCategories,normalizeCategory,expenseCategory,expenseBreakdown,cashBankTotals,cashOwner};root.MoneyModel=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

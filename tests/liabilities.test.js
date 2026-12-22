@@ -17,3 +17,11 @@ const totals=M.installmentTotals(grouped);assert.equal(totals.length,5);
 assert.deepEqual(totals.find(t=>t.card==='samsung'),{card:'samsung',count:2,balance:1200000,monthly:150000});
 assert.equal(totals.find(t=>t.card==='lotte').balance,0);assert.equal(totals.reduce((n,t)=>n+t.balance,0),1200000);
 console.log('PASS per-card installments: multiple purchases, paid-off and loan exclusion, zero cards');
+
+assert.deepEqual(M.loanTotals(M.seed()),[]);
+const lending={...state,debts:[loan,{...loan,id:'l2',balance:1000000,monthly:100000},{...loan,id:'l3',balance:0},installment]};
+assert.deepEqual(M.loanTotals(lending),[{lender:'카카오뱅크',count:2,balance:9000000,monthly:600000}]);
+assert.equal(M.validate({...state,debts:[{...loan,months:360,remainingMonths:240}]}).debts[0].remainingMonths,240);
+assert.throws(()=>M.validate({...state,debts:[{...loan,months:120,remainingMonths:121}]}));
+assert.throws(()=>M.validate({...state,debts:[{...loan,months:120}]}));
+console.log('PASS loan group totals, empty state, optional repayment terms');
