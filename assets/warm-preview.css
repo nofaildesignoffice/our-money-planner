@@ -14,3 +14,6 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid #746A63}dialo
 .choice-trigger:hover,.choice-trigger[aria-expanded=true]{background:#F4F1EB;color:var(--dark-ink);border-color:var(--lime)}
 .choice-trigger:hover:after,.choice-trigger[aria-expanded=true]:after{border-color:var(--dark-ink)}
 .choice-list:not(.choice-multiple) .choice-option[aria-selected=true]:after{content:none;display:none}
+
+/* White native calendar icons across the warm preview. */
+input:is([type=date],[type=month],[type=week],[type=datetime-local])::-webkit-calendar-picker-indicator{filter:brightness(0) invert(1);opacity:1}
