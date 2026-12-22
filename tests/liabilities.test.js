@@ -11,3 +11,9 @@ for(const patch of [{balance:-1},{balance:1200001},{monthly:NaN},{nextDate:'2027
 assert.throws(()=>M.validate({...state,debts:[installment,installment]}));
 assert.equal(M.validate({...state,debts:[{...installment,balance:0,remainingMonths:0}]}).debts[0].balance,0);
 console.log('PASS liabilities: migration, validation, JSON persistence, completed balance, no double counting');
+
+const grouped={...state,debts:[installment,{...installment,id:'i2',balance:300000,monthly:50000,remainingMonths:3},{...installment,id:'done',balance:0,remainingMonths:0},loan]};
+const totals=M.installmentTotals(grouped);assert.equal(totals.length,5);
+assert.deepEqual(totals.find(t=>t.card==='samsung'),{card:'samsung',count:2,balance:1200000,monthly:150000});
+assert.equal(totals.find(t=>t.card==='lotte').balance,0);assert.equal(totals.reduce((n,t)=>n+t.balance,0),1200000);
+console.log('PASS per-card installments: multiple purchases, paid-off and loan exclusion, zero cards');
