@@ -13,7 +13,7 @@ function switchPeriodContext(nextTab){
   if(previous===next)return;
   periodSelections[previous]={mode:periodMode,range:periodRange,inputMode:$('#periodMode').value,month:$('#periodMonthInput').value,from:$('#periodFrom').value,to:$('#periodTo').value};
   const saved=periodSelections[next];
-  $('#periodMode').innerHTML=(next==='assets'?'<option value="current">현재 자산</option>':'<option value="currentMonth">이번 달 · 자동</option><option value="year">올해 · 자동</option>')+'<option value="month">월별</option><option value="range">기간 직접 선택</option>';
+  $('#periodMode').innerHTML=(next==='assets'?'<option value="current">현재</option>':'<option value="currentMonth">이번 달 · 자동</option><option value="year">올해 · 자동</option>')+'<option value="month">월별</option><option value="range">기간 직접 선택</option>';
   periodMode=saved.mode;periodRange=saved.range;$('#periodMode').value=saved.inputMode;
   $('#periodMonthInput').value=saved.month;$('#periodFrom').value=saved.from;$('#periodTo').value=saved.to;
   $('#periodMode').dispatchEvent(new Event('change'));$('#periodMonthInput').dispatchEvent(new Event('change'));
