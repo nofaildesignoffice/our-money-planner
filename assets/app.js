@@ -46,6 +46,7 @@ setBudgetText('budgetRemain',won(m.remaining));const percent=Math.max(0,m.life/s
 budgetNode('budgetLegend').insertAdjacentHTML('beforeend',`<div class="legend-row"><span>생활비 현금 이체</span><strong>${won(data.cashTransfers.filter(t=>t.category==='생활비').reduce((n,t)=>n+t.amount,0))}</strong></div>`);
 }
 function renderOverview(m){
+const currentRange=PeriodModel.currentBounds(state);renderAssetGoal(PeriodModel.report(state,currentRange).metrics.net,'home');setText('#homeCurrentAssetDate',currentRange.to+' 기준');
 $('#homeIncomeCards').innerHTML=summaryCards([['이번 달 소득액',m.revenue],['코멜 입금',m.paid],['코멜웍스 입금',m.works],['솔이 입금',m.soli],['리건 입금',m.rigeon]]);
 renderBudget($('#budgetCard'),'',viewState,m);
 $('#homeSpendingCards').innerHTML=summaryCards([['카드 지출',m.cardSpend],['현금 지출',m.cashSpend]]);
@@ -71,13 +72,14 @@ const businessValues=[['총 소득액',m.revenue],['코멜 입금액',m.paid],['
 }
 function summaryCards(values){return values.map(([l,v])=>`<article class="card kpi"><div class="label">${esc(l)}</div><div class="value">${fmt(v)}<small>원</small></div></article>`).join('');}
 const ASSET_GOAL=100000000;
-function renderAssetGoal(amount){
+function renderAssetGoal(amount,prefix=''){
+  const goalSelector=id=>'#'+(prefix?prefix+id[0].toUpperCase()+id.slice(1):id);
   const percent=amount/ASSET_GOAL*100,progress=Math.max(0,Math.min(100,percent));
-  kpi('#currentAssetValue',amount);kpi('#assetGoalValue',ASSET_GOAL);
-  setText('#assetGoalPercent',percent.toFixed(1)+'%');
-  $('#assetGoalMeter').style.width=progress+'%';
-  $('#assetGoalTrack').setAttribute('aria-valuenow',String(progress));
-  $('#assetGoalTrack').setAttribute('aria-valuetext',percent.toFixed(1)+'% 달성');
+  kpi(goalSelector('currentAssetValue'),amount);kpi(goalSelector('assetGoalValue'),ASSET_GOAL);
+  setText(goalSelector('assetGoalPercent'),percent.toFixed(1)+'%');
+  $(goalSelector('assetGoalMeter')).style.width=progress+'%';
+  $(goalSelector('assetGoalTrack')).setAttribute('aria-valuenow',String(progress));
+  $(goalSelector('assetGoalTrack')).setAttribute('aria-valuetext',percent.toFixed(1)+'% 달성');
 }
 function renderAssetLedger(){
   const daily=periodMode==='range',current=periodMode==='current';
