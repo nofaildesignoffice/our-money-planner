@@ -1,0 +1,12 @@
+﻿const assert=require('node:assert/strict');
+const M=require('../assets/model.js');global.MoneyModel=M;
+const P=require('../assets/period.js'),s=M.seed(),now=new Date('2026-12-22T03:00:00Z'),range=P.currentBounds(s,now);
+const base=P.report(s,range).metrics.net;
+assert.equal(P.currentAssets(s,now),base);
+s.debts=[{balance:900000},{balance:8000000},{balance:0}];
+assert.equal(P.currentAssets(s,now),base-8900000);
+assert.equal(P.assetRows(s,range,'current')[0].net,base-8900000);
+assert.equal(P.assetRows(s,range,'month')[0].net,base);
+assert.equal(P.report(s,range).metrics.net,base);
+s.debts[0].balance=0;assert.equal(P.currentAssets(s,now),base-8000000);
+console.log('PASS: debt-adjusted current assets, cumulative parity, repayment update, unchanged period cash flow');

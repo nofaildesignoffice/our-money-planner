@@ -32,10 +32,12 @@ const PeriodModel=(()=>{
     }
     return {data:filtered,metrics:m,months,undated:s.pgDeposits.filter(t=>!t.date).length};
   }
+  function debtTotal(s){return (s.debts||[]).reduce((total,debt)=>total+debt.balance,0);}
+  function currentAssets(s,now=new Date()){return report(s,currentBounds(s,now)).metrics.net-debtTotal(s);}
   function assetRows(s,range,mode){
     const filtered=filter(s,range);
     if(mode!=='range'){
-      const m=MoneyModel.metrics(filtered);
+      const m=MoneyModel.metrics(filtered);if(mode==='current')m.net-=debtTotal(s);
       return [{label:mode==='current'?'누적':range.from.slice(0,7),revenue:m.revenue,consumption:m.consumption,net:m.net,cumulative:m.net}];
     }
     const rows=[];let cumulative=0;
@@ -45,7 +47,7 @@ const PeriodModel=(()=>{
     }
     return rows;
   }
-  return {bounds,currentBounds,filter,report,assetRows};
+  return {bounds,currentBounds,filter,report,assetRows,debtTotal,currentAssets};
 
 })();
 if(typeof module!=='undefined')module.exports=PeriodModel;
