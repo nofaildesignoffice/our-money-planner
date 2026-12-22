@@ -126,3 +126,6 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 /* Asset summary: period asset total with income, expenses and current debt. */
 #assetSummary{grid-template-rows:repeat(3,auto)}#assetSummary>.card:first-child{grid-row:1 / span 3}#assetSummary>.card:not(:first-child){grid-column:2}
 @media(max-width:760px){#assetSummary{grid-template-rows:auto}#assetSummary>.card:first-child{grid-row:auto}#assetSummary>.card:not(:first-child){grid-column:auto}#assetSummary>.card:last-child{grid-column:1 / -1}}
+
+#homeCurrentAssets{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:stretch}#homeCurrentAssets>.card:first-child{grid-row:1 / span 2}#homeCurrentAssets>.kpi{display:flex;flex-direction:column;justify-content:center;min-width:0}#homeCurrentAssets>.kpi .value{font-size:28px}#homeCurrentAssets .asset-goal-amounts{gap:16px}#homeCurrentAssetValue{font-size:32px}#homeAssetGoalValue{font-size:28px}
+@media(max-width:900px){#homeCurrentAssets{grid-template-columns:repeat(2,minmax(0,1fr))}#homeCurrentAssets>.card:first-child{grid-column:1 / -1;grid-row:auto}}@media(max-width:480px){#homeCurrentAssets>.kpi{padding:20px}#homeCurrentAssets>.kpi .value{font-size:23px}}

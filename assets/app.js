@@ -46,7 +46,7 @@ setBudgetText('budgetRemain',won(m.remaining));const percent=Math.max(0,m.life/s
 budgetNode('budgetLegend').insertAdjacentHTML('beforeend',`<div class="legend-row"><span>생활비 현금 이체</span><strong>${won(data.cashTransfers.filter(t=>t.category==='생활비').reduce((n,t)=>n+t.amount,0))}</strong></div>`);
 }
 function renderOverview(m){
-const currentRange=PeriodModel.currentBounds(state);renderAssetGoal(PeriodModel.currentAssets(state),'home');setText('#homeCurrentAssetDate',currentRange.to+' 기준');
+const currentRange=PeriodModel.currentBounds(state);renderAssetGoal(PeriodModel.currentAssets(state),'home');setText('#homeCurrentAssetDate',currentRange.to+' 기준');$('#homeCashAssetValue').innerHTML=fmt(PeriodModel.report(state,currentRange).metrics.net)+'<small>원</small>';$('#homeDebtValue').innerHTML=fmt(PeriodModel.debtTotal(state))+'<small>원</small>';
 $('#homeIncomeCards').innerHTML=summaryCards([['이번 달 소득액',m.revenue],['코멜 입금',m.paid],['코멜웍스 입금',m.works],['솔이 입금',m.soli],['리건 입금',m.rigeon]]);
 renderBudget($('#budgetCard'),'',viewState,m);
 $('#homeSpendingCards').innerHTML=summaryCards([['카드 지출',m.cardSpend],['현금 지출',m.cashSpend]]);
