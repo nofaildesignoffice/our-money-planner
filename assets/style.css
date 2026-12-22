@@ -101,3 +101,7 @@ body{background:#fff;font-size:15px}button,.button{border-radius:8px;border-colo
 #pinnedBills{margin-bottom:32px;padding-bottom:32px;border-bottom:1px solid var(--line)}
 
 #pinnedBills{border-bottom:0;padding-bottom:0;margin-bottom:40px}#expenseReport{border-top:1px solid #bbb;padding-top:40px}#expenseReport>.panel-title{margin:0 0 24px}#expenseReport>#periodFilter{margin-bottom:24px}@media(max-width:760px){#pinnedBills{margin-bottom:32px}#expenseReport{padding-top:32px}}
+
+/* Shared dimensions for card and cash spending summaries. */
+:is(#billCards,#cashBankCards)>.bill-card{min-height:160px;display:flex;flex-direction:column}
+:is(#billCards,#cashBankCards)>.bill-card>.value{margin-top:auto;padding-top:20px}
