@@ -31,8 +31,13 @@ $('#schedule').innerHTML=cards.filter(billVisible).map(c=>`<div class="schedule-
 $('#recentRows').innerHTML=[...m.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(t=>row(t)).join('');
 }
 function renderBills(){
-const total=won(cards.reduce((sum,c)=>sum+state.bills[c.id].amount,0));setText('#billTotal',total);setText('#pinnedBillTotal',total);
-$('#pinnedBillCards').innerHTML=$('#billCards').innerHTML=[...cards].sort((a,b)=>a.day-b.day).map(c=>`<article class="card bill-card" style="--card-color:${c.color}"><div class="bill-purpose"><span>${esc(c.purpose)}</span></div><div class="bill-top"><h3>${c.name}카드</h3><span class="pill gray">${state.bills[c.id].confirmed?'확인 완료':'예정'}</span></div><p class="small muted bill-date">1월 ${c.day}일 결제</p><div class="value">${fmt(state.bills[c.id].amount)}<small>원</small></div></article>`).join('');
+const total=won(cards.reduce((sum,c)=>sum+state.bills[c.id].amount,0));setText('#pinnedBillTotal',total);
+$('#pinnedBillCards').innerHTML=[...cards].sort((a,b)=>a.day-b.day).map(c=>`<article class="card bill-card" style="--card-color:${c.color}"><div class="bill-purpose"><span>${esc(c.purpose)}</span></div><div class="bill-top"><h3>${c.name}카드</h3><span class="pill gray">${state.bills[c.id].confirmed?'확인 완료':'예정'}</span></div><p class="small muted bill-date">1월 ${c.day}일 결제</p><div class="value">${fmt(state.bills[c.id].amount)}<small>원</small></div></article>`).join('');
+}
+function renderCardUsage(){
+const totals=cards.map(c=>({card:c,amount:viewState.transactions.filter(t=>t.card===c.id).reduce((sum,t)=>sum+t.amount,0)}));
+setText('#cardUsagePeriod',periodRange.from+' ~ '+periodRange.to);setText('#billTotal',won(totals.reduce((sum,t)=>sum+t.amount,0)));
+$('#billCards').innerHTML=totals.map(({card:c,amount})=>`<article class="card bill-card" style="--card-color:${c.color}"><div class="bill-purpose"><span>${esc(c.purpose)}</span></div><div class="bill-top"><h3>${c.name}카드</h3></div><div class="value">${fmt(amount)}<small>원</small></div></article>`).join('');
 }
 function renderBusiness(m){
 const unknown=state.pgDeposits.filter(t=>!t.date);$('#pgUndated').innerHTML=unknown.length?'<details class="asset-detail"><summary>입금일 확인 필요 '+unknown.length+'건 · 기간 합계 제외</summary>'+unknown.map(t=>`<div class="ops-item">${esc(t.pg)} · ${won(t.amount)} · ${actions('pg',t.id)}</div>`).join('')+'</details>':'';
@@ -74,7 +79,7 @@ $('#clearCashFilters').addEventListener('click',()=>{$('#cashSearch').value='';f
 
 function render(){if(periodMode==='year')periodRange=PeriodModel.bounds('year');renderRange=activeTab==='overview'?PeriodModel.bounds('month',koreaDate().slice(0,7)):periodRange;periodResult=PeriodModel.report(state,renderRange);viewState=periodResult.data;cachedMetrics=periodResult.metrics;const m=cachedMetrics;m.due=cards.filter(billVisible).reduce((n,c)=>n+state.bills[c.id].amount,0);m.cashAfter=state.assets.cash-m.due;
 if(activeTab==='overview'){renderOverview(m);$('#budgetCard').hidden=false;const monthLabel=renderRange.from.slice(0,4)+'년 '+Number(renderRange.from.slice(5,7))+'월';setText('#pageDescription',monthLabel+' 소득, 지출, 자산의 흐름을 한눈에 확인하세요.');setText('#budgetPeriodLabel',monthLabel+' · 월 생활비 예산 200만원');setText('#homeBillPeriod',monthLabel+' · 약정 결제일 기준');if(!cards.some(billVisible)){setText('#dueKpi','자료 없음');}if(!cards.some(billVisible))$('#schedule').innerHTML='<p class="muted small">이번 달 카드대금 자료가 없습니다.</p>';}
-else if(activeTab==='consumption'){renderBills();renderExpenses();renderCash(m);}
+else if(activeTab==='consumption'){renderBills();renderCardUsage();renderExpenses();renderCash(m);}
 else if(activeTab==='revenue'){renderBusiness(m);renderWorks(m);renderPerson(m,'soli');renderPerson(m,'rigeon');}else if(activeTab==='assets')renderAssets();else if(activeTab==='data'&&typeof renderOps==='function')renderOps();if(!storageAvailable)toast('저장 불가 · 내보내기로 보관해주세요');}
 
 cards.forEach(c=>{for(const target of ['#cardFilter']){const o=document.createElement('option');o.value=c.id;o.textContent=target==='#cardFilter'?c.name+'카드':c.name+' · '+c.purpose;$(target).append(o);}});
