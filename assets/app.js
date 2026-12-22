@@ -260,3 +260,17 @@ window.addEventListener('popstate',()=>showTab(location.hash.slice(1),false));wi
   document.addEventListener('pointerdown',e=>{if(!popup.contains(e.target)&&!trigger.contains(e.target))close();});
   document.addEventListener('focusin',e=>{if(open&&!popup.contains(e.target)&&e.target!==trigger)close();});document.addEventListener('close-choices',()=>close());window.addEventListener('resize',()=>close());document.addEventListener('scroll',e=>{if(!popup.contains(e.target))close();},true);input.addEventListener('change',sync);sync();
 })();
+
+// Mobile navigation is a disclosure; desktop navigation stays visible.
+(()=>{
+  const sidebar=document.querySelector('.sidebar'),toggle=document.getElementById('mobileMenuToggle'),nav=document.getElementById('dashboardNav');
+  const mobile=matchMedia('(max-width:760px)');
+  const close=(restore=false)=>{sidebar.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');if(restore)toggle.focus({preventScroll:true});};
+  toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';sidebar.classList.toggle('menu-open',open);toggle.setAttribute('aria-expanded',String(open));if(open)document.dispatchEvent(new Event('close-choices'));});
+  nav.addEventListener('click',e=>{if(mobile.matches&&e.target.closest('[data-tab]')){close();const title=document.getElementById('pageTitle');title.setAttribute('tabindex','-1');title.focus({preventScroll:true});window.scrollTo({top:0,left:0,behavior:'instant'});}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sidebar.classList.contains('menu-open')){e.preventDefault();close(true);}});
+  document.addEventListener('pointerdown',e=>{if(mobile.matches&&!sidebar.contains(e.target))close();});
+  document.addEventListener('focusin',e=>{if(mobile.matches&&!sidebar.contains(e.target))close();});
+  mobile.addEventListener('change',()=>{const focused=nav.contains(document.activeElement);close(mobile.matches&&focused);});
+  window.addEventListener('popstate',()=>close());
+})();
